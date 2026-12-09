@@ -1,0 +1,675 @@
+\documentclass[UTF8,fontset=fandol,11pt,a4paper]{ctexart}
+\usepackage[left=26mm,right=26mm,top=23mm,bottom=25mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[unicode,hidelinks,bookmarksnumbered,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={2/π 的固定底数逼近与 tan(bⁿ) 的增长},pdfauthor={Chengyue Zhang},
+  pdfsubject={固定底数的受限丢番图逼近},pdfkeywords={丢番图逼近, 插值行列式, 正切函数}}
+\ctexset{section={format=\large\bfseries,number=\thesection,aftername=\quad,
+  beforeskip=2.0ex plus .4ex minus .2ex,afterskip=1.1ex plus .2ex}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\allowdisplaybreaks[1]
+\raggedbottom
+\newtheoremstyle{paper}{1.0ex plus .3ex}{1.0ex plus .3ex}{\normalfont}{}{\bfseries}{}{.7em}{}
+\theoremstyle{paper}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{remark}[theorem]{注}
+\renewcommand{\proofname}{证明}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\leanid}[1]{\hspace{0pt}{\small\nolinkurl{#1}}\hspace{0pt}}
+\newcommand{\leanref}[1]{\par\nopagebreak[3]\noindent{\small Lean 定理\quad\leanid{#1}。}\par}
+\begin{document}
+\title{\texorpdfstring{\(2/\pi\) 的固定底数逼近与 \(\tan(b^n)\) 的增长}{2/π 的固定底数逼近与正切的增长}}
+\author{Chengyue Zhang}
+\date{}
+\maketitle
+\begin{abstract}
+给定整数 \(b\ge2\)，本文证明 \(2/\pi\) 的固定底数逼近指数 \(v_b(2/\pi)\) 等于零。更具体地，对每个
+\(\nu>1\)，满足 \(|\pi-2b^n/q|\le q^{-\nu}\) 的正整数对 \((n,q)\) 只有有限多个。
+证明利用分离权重插值定理构造非零子式。在高斯整数环上把各行移到同一中心后，每个非零展开项在同一阶数上必须使用不同的多指标。
+这些指标的总权重控制从行列式中提出的 \(b\) 的幂次。将所得算术下界与指数函数的周期性给出的解析上界比较，可排除上述逼近。
+特别地，对每个固定的 \(b\ge2\)，都有 \(|\tan(b^n)|/b^n\to0\)。
+\end{abstract}
+\smallskip\noindent\textbf{关键词}\quad 受限丢番图逼近，固定底数指数，插值行列式，正切函数
+
+\paragraph{相关工作。}
+余荫铠~\cite{yu} 证明了对 \(\pi\) 的逼近在固定幂\emph{分母}条件下的指数结论。
+本文对 \(\pi\) 的逼近限制的是\emph{分子}，等价地限制对 \(2/\pi\) 的逼近分母。
+两项工作都用到底数的整除结构，但取倒数会互换分子和分母，不能把两项结论等同。
+
+
+余荫铠的预印本~\cite[定理~1.1]{yu-ridout}允许在分子端指定素数集合，
+也适用于未约分的分数，因此能推出本文主结论。具体地，令 \(B=b^n\)，取 \(q\)
+为最接近 \(2B/\pi\) 的整数。对 \(p=2B\) 应用该定理，在分子端选取 \(b\)
+的素因子，在分母端选取空集。对任意 \(\delta>0\)，当 \(n\) 充分大时，
+有 \(\left|\pi-2B/q\right|>Bq^{-2-\delta}\)。
+两边乘以 \(q/\pi\)，再用 \(q\asymp B\)，可得
+\(\|2B/\pi\|\ge c_\delta B^{-\delta}\)，其中 \(c_\delta>0\)。
+取 \(\delta<\varepsilon\) 即得下文的严格界。本文给出该固定底数情形的一份独立证明，
+并将主要结论用 Lean 形式化。
+
+\section{主定理及其推论}\label{sec:main}
+
+记 \(\|x\|=\min_{k\in\Z}|x-k|\)。对整数 \(b\ge2\) 和无理数 \(x\)，按 Amou 与 Bugeaud 的定义~\cite[定义~1]{ab}，令
+\[
+ v_b(x)=\sup\{v\ge0:\ \|b^n x\|<b^{-nv}\ \text{对无穷多个正整数 }n\text{ 成立}\}.
+\]
+若这样的 \(n\) 对某个 \(v>0\) 有无穷多个，则以 \(b^n\) 为分母的有理数以指数 \(1+v\) 逼近 \(x\)。因此普通无理性指数 \(\mu(x)=2\) 只直接给出 \(v_b(x)\le1\)。文献~\cite[定理~1.1]{oai} 求得 \(\mu(\pi)=2\)，普通指数在有理分式线性变换下的不变性给出 \(\mu(2/\pi)=2\)。对代数无理数，Ridout 定理给出 \(v_b(x)=0\)，见~\cite{ridout} 及~\cite[式~(1.2)]{bennett}。对于超越数 \(2/\pi\)，下述定理利用了 \(\pi\) 在复指数函数周期中的作用。
+
+\begin{theorem}\label{thm:main}
+设 \(b\ge2\) 为整数。对任意实数 \(\varepsilon>0\)，存在 \(N=N(b,\varepsilon)\)，使得
+\begin{equation}
+ \left\|b^n\frac{2}{\pi}\right\|>b^{-\varepsilon n}
+ \qquad(n\ge N).
+ \tag{1}\label{eq:distance}
+\end{equation}
+特别地，\(v_b(2/\pi)=0\)。
+\end{theorem}
+
+将分母限制为 \(b^n\) 后作倒数变换，限制落在逼近 \(\pi\) 的分子上。证明的核心是以下有限性定理。
+
+\begin{theorem}[幂分子逼近的有限性]\label{thm:finite}
+对每个整数 \(b\ge2\) 及实数 \(\nu>1\)，不等式
+\begin{equation}
+ \left|\pi-\frac{2b^n}{q}\right|\le q^{-\nu}
+ \tag{2}\label{eq:finite}
+\end{equation}
+只有有限多对正整数解 \((n,q)\)。其中 \(q\) 可取任意正整数，无奇偶或互素要求。
+\end{theorem}
+
+\begin{proof}[由定理~\ref{thm:finite} 推出定理~\ref{thm:main}]
+记 \(\alpha=2/\pi\)。若 \eqref{eq:distance} 对某个 \(\varepsilon>0\) 有无穷多个例外，
+取与 \(\alpha b^n\) 最近的整数 \(q\)。沿此子列 \(q\sim\alpha b^n\)，故 \(q\) 最终为正且趋于无穷，并且
+\[
+ \left|\pi-\frac{2b^n}{q}\right|
+ =\frac{\pi}{q}\left|q-\alpha b^n\right|
+ \le\frac{\pi}{q}b^{-\varepsilon n}
+ \ll_\varepsilon q^{-1-\varepsilon}.
+\]
+当 \(q\) 足够大时，末项连同其隐常数至多为 \(q^{-1-\varepsilon/2}\)。这违反定理~\ref{thm:finite} 在 \(\nu=1+\varepsilon/2\) 时的结论。于是每个 \(v>0\) 都被 \eqref{eq:distance} 排除。由于 \(\|b^n\alpha\|\le1/2<1\)，\(v=0\) 属于定义中的集合，其上确界为零。
+\end{proof}
+
+\begin{corollary}\label{cor:tangent}
+令 \(d_b(n)=\operatorname{dist}(\alpha b^n,2\Z+1)\)，\(H_b(n)=b^n d_b(n)\)，其中 \(\alpha=2/\pi\)。对任一 \(0<\varepsilon<1\) 及充分大的 \(n\)，有
+\[
+ b^{(1-\varepsilon)n}<H_b(n)\le b^n,\qquad
+ \frac{|\tan(b^n)|}{b^n}\le\frac2\pi b^{-(1-\varepsilon)n}.
+\]
+因而 \(\log H_b(n)/(n\log b)\to1\)，且 \(|\tan(b^n)|/b^n\to0\)。这里的三角函数均取弧度制。
+\end{corollary}
+
+\begin{proof}
+由于 \(\pi\) 无理，\(\alpha b^n\) 不是整数，故 \(0<d_b(n)<1\)。特别地，\(b^n\) 不是正切的极点，否则对某个 \(k\in\Z\) 有 \(\pi=2b^n/(2k+1)\in\Q\)。取与 \(\alpha b^n\) 最近的奇整数 \(2k+1\)。利用正切的周期及奇偶性，得
+\[
+ |\tan(b^n)|=\cot\!\left(\frac{\pi d_b(n)}2\right),\qquad
+ \frac{|\tan(b^n)|}{b^n}
+ =\frac{d_b(n)\cot(\pi d_b(n)/2)}{H_b(n)}.
+\]
+在 \(0<u<\pi/2\) 上，\(\tan u\ge u\)，故上式分子至多为 \(2/\pi\)。由 \(d_b(n)\ge\|\alpha b^n\|\) 及 \eqref{eq:distance} 得到所述各界。令 \(\varepsilon\downarrow0\) 即得对数极限，取 \(\varepsilon=1/2\) 即得正切极限。
+\end{proof}
+
+上述恒等式也刻画了临界逼近常数。若 \(H_b(n)\) 在一条无穷子列上有上界 \(C>0\)，则其上 \(d_b(n)\to0\)，从而 \(d_b(n)\cot(\pi d_b(n)/2)\to2/\pi\)。沿此子列，正切比值的下极限至少为 \(2/(\pi C)\)。因此正切比值趋零等价于 \(H_b(n)\to\infty\)。又
+\[
+ H_b(n)=b^{2n}\min_{p\in2\Z+1}\left|\alpha-\frac p{b^n}\right|,
+\]
+故这也等价于对每个 \(C>0\)，奇分子误差至多为 \(Cb^{-2n}\) 的指数只有有限多个。阈值 \(N(b,\varepsilon)\) 随底数和指数而定，本文只证明其存在性。
+
+\section{插值矩阵及非零子式}\label{sec:interpolation}
+
+固定 \(b\ge2\) 及 \(\nu>1\)。以下在 \eqref{eq:finite} 有无穷多解的假设下构造同一子式的两个估计，再于第~\ref{sec:parameters}~节得到矛盾。记 \(w\cdot a=\sum_iw_i a_i\)、\(|a|=\sum_i a_i\)。多指标取非负整数值，大小关系和二项式系数均逐坐标理解。所有对数均为自然对数。
+
+\begin{theorem}[分离权重插值，{\cite[定理~2.1]{oai}}]\label{thm:interpolation}
+设 \(m,K\ge1\) 为整数，\(w_0,v_0,\theta\) 为正有理数，且 \(0<\theta<1\)、
+\begin{equation}
+ K\theta^m<1,\qquad K(w_0/v_0)\theta^m<1.
+ \tag{3}\label{eq:volume}
+\end{equation}
+存在阈值函数 \(T_i'(w_1,\ldots,w_{i-1})\)。设正有理数 \(w_i\) 依次超过该阈值。对每个 \(i\)，设 \(c_{0i},\ldots,c_{K-1,i}\in\C\) 两两不同。令 \(\mathcal P_H\) 为满足 \(w_0h+w\cdot\gamma\le H\) 的单项式 \(Y^hX^\gamma\) 所张成的复向量空间。在第 \(j\) 个中心作代换
+\[
+ Y=1+t,\qquad X_i=c_{ji}+u_i+\log(1+t).
+\]
+把代换后各系数 \([t^su^\beta]\) 取出，其中 \(v_0s+(w\cdot\beta)/\theta<H\)。存在仅依赖于权重及固定参数的整数 \(D\ge1\)，当 \(H\) 为一切充分大的 \(D\) 的倍数时，从 \(\mathcal P_H\) 到所有中心上述系数组成的向量空间的线性映射是满射。高度的下阈值可以依赖于中心。
+\end{theorem}
+
+上述插值条件只涉及权重与中心，逼近指数 \(\nu\) 将在估计矩阵元时出现。相同几何输入的推广见文献~\cite[定理~2]{ljz} 及~\cite[定理~5.1、推论~5.2]{chud}。
+
+若 \eqref{eq:finite} 的解无穷多，则其分母无界，因为 \(2b^n\le(\pi+1)q\)。任给满足 \eqref{eq:volume} 的数据，依次取分母充分大的解 \((n_i,q_i)\)，使 \(q_i\ge2\) 且 \(w_i=\lceil\log q_i\rceil\) 超过相应的几何阈值。记
+\[
+ P_i=2b^{n_i},\qquad w_*=\min_iw_i,\qquad
+ r_i=2\ii P_i/q_i,\qquad \omega=2\pi\ii .
+\]
+由 \(P_i/q_i\ge\pi-1>2\)，有 \(q_i<b^{n_i}\)。取 \(c_{ji}=jr_i\)，其中 \(0\le j<K\)。每个 \(r_i\ne0\)，故满足所需的逐坐标互异条件。
+
+固定 \(F>2/\theta\)，写
+\[
+ T_i=\left\lceil Fw_i/v_0\right\rceil,\qquad
+ G_i(t)=\sum_{1\le k<T_i}(-1)^{k+1}\frac{t^k}{k}.
+\]
+在形式幂级数环 \(\C[[t,u_1,\ldots,u_m]]\) 中，赋予 \(t\) 权重 \(v_0\)，赋予 \(u_i\) 权重 \(w_i/\theta\)。权重至少为 \(H\) 的单项式生成一个理想。以 \(G_i\) 替代 \(\log(1+t)\) 相当于将 \(u_i\) 平移 \(G_i(t)-\log(1+t)\)。这个差的每一项权重至少为 \(v_0T_i>w_i/\theta\)，所以平移及其逆均保持该理想。在商空间上它诱导自同构，截断后的映射仍为满射。
+
+以 \(\rho=(j,s,\beta)\) 为行、\((h,\gamma)\) 为列，截断映射的矩阵元是
+\begin{equation}
+ [t^su^\beta](1+t)^h\prod_{i=1}^m
+       (jr_i+G_i(t)+u_i)^{\gamma_i}\in\Q(\ii).
+ \tag{4}\label{eq:matrix}
+\end{equation}
+满射性保证沿上述高度可选取 \(M\) 个不同列，使其与全部 \(M\) 行所成子式的行列式 \(\Delta_H\) 非零。以下称这些高度为许可高度，对 \(H\) 的极限均沿它们取得。将行指标的不等式除以 \(H\)，以 \(v_0s/H\) 和 \(w_i\beta_i/(\theta H)\) 为坐标作黎曼和。单位 \((m+1)\) 维单纯形的体积为 \(1/(m+1)!\)，边界的测度为零，故
+\begin{equation}
+ M\sim\frac{K\theta^mH^{m+1}}{(m+1)!\,v_0\prod_iw_i},
+ \qquad
+ \bar\beta_H:=\frac{1}{MH}\sum_\rho w\cdot\beta_\rho\le\theta .
+ \tag{5}\label{eq:rows}
+\end{equation}
+末项对每个高度成立，因为每一行满足 \(w\cdot\beta_\rho<\theta H\)。
+
+\section{幂分子的整除性与行列式的算术下界}
+\label{sec:arithmetic}
+
+固定一个允许的高度 \(H\)，用 \(\mathcal J_H\) 表示构成非零子式 \(\Delta_H\) 的列集。
+记 \(\rho=(j,s,\beta)\) 为行指标，\(M\) 为行数。令
+\[
+ \ell_i=\operatorname{lcm}(1,\ldots,T_i),\qquad
+ D_H=\prod_{i=1}^m\ell_i^{\lfloor H/w_i\rfloor}.
+\]
+把列 \((h,\gamma)\) 乘以 \(\prod_i q_i^{\gamma_i}\)，把行 \(\rho\) 乘以
+\(D_H\prod_i q_i^{-\beta_i}\)，所得矩阵记为 \(\widetilde M_H\)。
+当 \(\beta\le\gamma\) 时，其相应矩阵元为
+\[
+ D_H\binom{\gamma}{\beta}[t^s](1+t)^h
+ \prod_i(2\ii jP_i+q_iG_i(t))^{\gamma_i-\beta_i}.
+\]
+当某个 \(\beta_i>\gamma_i\) 时，该矩阵元为零。由于 \(\ell_iG_i\in\Z[t]\)
+且 \(\gamma_i\le \lfloor H/w_i\rfloor\)，矩阵元均属于 \(\Z[\ii]\)。
+
+\begin{lemma}[移心与共同幂因子]\label{lem:translation}
+清分母后的每一行可以写成
+\begin{equation}
+ \widetilde R_{j,s,\beta}
+ =\sum_{\substack{a\ge\beta\\w\cdot a\le H}}
+   \binom a\beta\prod_i(2\ii jP_i)^{a_i-\beta_i}\,U_{s,a}.
+ \tag{6}\label{eq:translate}
+\end{equation}
+其中 \(U_{s,a}\) 是仅依赖于 \((s,a)\) 的高斯整数行向量。令 \(\mathcal S_H\)
+为按式 \eqref{eq:translate} 展开行列式时给出非零项的逐行选择
+\(\mathbf a=(a_\rho)_\rho\) 的集合。此集合非空，且其中每个选择在相同的
+\(s\) 上具有互异的 \(a_\rho\)。设
+\[
+ e(\mathbf a)=\sum_{\rho,i}n_i(a_{\rho i}-\beta_{\rho i}),\qquad
+ e_H=\min_{\mathbf a\in\mathcal S_H}e(\mathbf a).
+\]
+则
+\begin{equation}
+ \det\widetilde M_H\in b^{e_H}\Z[\ii]\setminus\{0\},\qquad
+ |\det\widetilde M_H|\ge b^{e_H}.
+ \tag{7}\label{eq:power-factor}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对 \(a\le\gamma\)，定义
+\[
+ U_{s,a}(h,\gamma)
+   =D_H\binom{\gamma}{a}[t^s](1+t)^h
+      \prod_i(q_iG_i(t))^{\gamma_i-a_i},
+\]
+其余坐标取零。清分母的同一论证给出 \(U_{s,a}\in\Z[\ii]^M\)。对每个坐标使用
+\(\binom{\gamma}{\beta}\binom{\gamma-\beta}{a-\beta}
+=\binom{\gamma}{a}\binom{a}{\beta}\)，二项展开即得 \eqref{eq:translate}，其中取
+\(0^0=1\)。出现于某列的 \(a\) 满足 \(a\le\gamma\)，因而 \(w\cdot a\le H\)。
+
+按行列式的多重线性，每一项是所选标量的乘积乘以由 \(U_{s_\rho,a_\rho}\)
+组成的行列式。若两行具有相同的 \((s_\rho,a_\rho)\)，该项为零。\(\Delta_H\ne0\)且缩放因子均为正，故展开中至少有一项非零。由 \(P_i=2b^{n_i}\)，每一非零项的标量乘积都可提出 \(b^{e(\mathbf a)}\)，其余因子均在 \(\Z[\ii]\) 中。
+于是所有项之和可提出 \(b^{e_H}\)。商是非零高斯整数，其模至少为 \(1\)，得到
+\eqref{eq:power-factor}。这对合数 \(b\) 同样成立，也允许 \(P_i\) 与 \(q_i\) 有公因数。
+\end{proof}
+
+还原行、列的缩放，式 \eqref{eq:power-factor} 给出
+\begin{equation}
+ \log|\Delta_H|\ge -M\log D_H
+ -\sum_{(h,\gamma)\in\mathcal J_H}\sum_i\gamma_i\log q_i
+ +\sum_{\rho,i}\beta_{\rho i}\log q_i+e_H\log b .
+ \tag{8}\label{eq:rescale}
+\end{equation}
+每一列满足 \(\sum_i\gamma_i\log q_i\le w\cdot\gamma\le H\)。
+固定达到 \(e_H\) 的选择 \(\mathbf a\)。由 \(q_i<b^{n_i}\) 及
+\(w_i-1\le\log q_i\)，逐坐标有
+\[
+ \beta_{\rho i}\log q_i+(a_{\rho i}-\beta_{\rho i})n_i\log b
+ \ \ge\ a_{\rho i}\log q_i\ \ge\ a_{\rho i}(w_i-1).
+\]
+每一行又满足 \(\sum_i a_{\rho i}\le H/w_*\)。从而式 \eqref{eq:rescale} 的后两项之和
+至少为 \(\sum_\rho w\cdot a_\rho-MH/w_*\)。以下估计对 \(\mathcal S_H\)
+中的每一个选择成立，所以也适用于这个达到最小值的选择。
+
+\begin{lemma}[固定阶数上的格点权重]\label{lem:layer}
+对整数 \(0\le s<H/v_0\)，设 \(x_s=\theta(H-v_0s)\)，
+\(N(x)=\#\{a\in\Z_{\ge0}^m:w\cdot a<x\}\)，并记 \(r_s=KN(x_s)\)。
+对任意 \(\mathbf a\in\mathcal S_H\)，有
+\begin{equation}
+ \frac{1}{r_s}\sum_{\rho:\,s_\rho=s}w\cdot a_\rho
+ \ \ge\ \frac{m}{m+1}K^{1/m}\theta(H-v_0s)-\frac12\sum_i w_i .
+ \tag{9}\label{eq:layer}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+记 \(S_x=\{y\in\R_{\ge0}^m:w\cdot y<x\}\)。其体积为 \(Vx^m\)，其中
+\(V=(m!\prod_iw_i)^{-1}\)。对 \(y\in S_x\) 逐坐标取下整得到 \(w\cdot\lfloor y\rfloor<x\)，
+故 \(S_x\) 可被 \(N(x)\) 个单位方盒覆盖，\(N(x)\ge Vx^m\)。
+阶数为 \(s\) 的行恰有 \(r_s\) 个，对应的 \(a_\rho\) 两两不同。
+以这些格点为顶点的方盒 \(a_\rho+[0,1)^m\) 两两不交，其并集 \(B\) 的体积为 \(r_s\)。
+取 \(z=(r_s/V)^{1/m}\)，则 \(S_z\) 与 \(B\) 等体积。
+在 \(B\setminus S_z\) 上 \(w\cdot y\ge z\)，在 \(S_z\setminus B\) 上 \(w\cdot y\le z\)，
+这两个差集等体积，故 \(\int_Bw\cdot y\,dy\ge\int_{S_z}w\cdot y\,dy\)。
+右端除以 \(r_s\) 等于
+\((Vz^m)^{-1}\int_0^z u\,d(Vu^m)=mz/(m+1)\)。
+左端除以 \(r_s\) 等于所选格点的平均权重加 \(\tfrac12\sum_iw_i\)。
+代入 \(z\ge K^{1/m}x_s\) 即得所求。
+\end{proof}
+
+按 \(r_s/M\) 对 \eqref{eq:layer} 加权求和。在 (5) 的行指标单纯形中，
+变量 \(v_0s/H\) 的格点平均趋于 \(1/(m+2)\)。事实上，把其余坐标缩放为
+\(w_i\beta_i/(\theta H)\) 后，得到单位 \((m+1)\) 维单纯形上的黎曼和。
+其 \(m+2\) 个重心坐标之和为 \(1\)，由对称性，各坐标的均值相同。
+权重固定，故 \(\sum_iw_i/(2H)\to0\)。于是
+\begin{equation}
+ \liminf_{H\to\infty}\frac1{MH}
+   \min_{\mathbf a\in\mathcal S_H}\sum_\rho w\cdot a_\rho
+ \ \ge\ D_m,\qquad D_m=\frac{m}{m+2}\,\theta K^{1/m}.
+ \tag{10}\label{eq:packing}
+\end{equation}
+
+\begin{proposition}[算术下界]\label{prop:lower}
+设 \(\Lambda=4\log2\)。沿允许的高度，无论在每个高度选取哪个非零子式，都有
+\begin{equation}
+ \liminf_{H\to\infty}\frac{\log|\Delta_H|}{MH}\ge-1+D_m-E_d,\qquad
+ E_d=\frac{\Lambda Fm}{v_0}+\Lambda\sum_i\frac{1}{w_i}+\frac{1}{w_*}.
+ \tag{11}\label{eq:lower}
+\end{equation}
+\end{proposition}
+\leanref{FixedBase.Witness.lower}
+
+\begin{proof}
+记 \(L(N)=\operatorname{lcm}(1,\ldots,N)\)。若一个素数 \(p\) 在
+\(L(2k)/L(k)\) 中出现，则区间 \((k,2k]\) 恰含一个 \(p\) 的幂 \(p^j\)。
+该素数在商中的次数为 \(1\)，而
+\(\lfloor2k/p^j\rfloor-2\lfloor k/p^j\rfloor=1\)，故 \(p\mid\binom{2k}{k}\)。
+因此 \(L(2k)/L(k)\mid\binom{2k}{k}\le4^k\)。对二的幂迭代，并取
+\(2^{r-1}<N\le2^r\)，得 \(\log L(N)\le(2^r-1)\log4\le\Lambda N\)。
+利用 \(T_i\le Fw_i/v_0+1\)，即有
+\[
+ \frac{\log D_H}{H}\le\Lambda\sum_i\frac{T_i}{w_i}
+ \le\frac{\Lambda Fm}{v_0}+\Lambda\sum_i\frac1{w_i}.
+\]
+对达到 \(e_H\) 的选择应用 \eqref{eq:rescale} 后，用所有非零选择的最小总权重放宽右端，得到有限高度下的估计
+\[
+ \frac{\log|\Delta_H|}{MH}
+ \ge -1-\frac{\log D_H}{H}-\frac1{w_*}
+      +\frac1{MH}\min_{\mathbf a\in\mathcal S_H}\sum_\rho w\cdot a_\rho .
+\]
+其中 \(-1\) 来自列成本 \(MH\)，\(-1/w_*\) 来自一次取整损失。代入清分母的估计并用 \eqref{eq:packing} 取下极限，即得 \eqref{eq:lower}。
+\end{proof}
+
+\section{周期移心与行列式的解析上界}\label{sec:analytic}
+
+以下将文献~\cite[引理~3.2、3.3 及式~(3.20)]{oai} 的周期展开用于满足 \(\nu>1\) 的幂分子逼近。沿用式 (4) 的矩阵及式 (5) 的行数 \(M\)。取 \(0<A,\eta<1\)，并令
+\[
+ c=\frac{\log 2}{4},\qquad
+ L=\frac{\eta^2K\theta^m}{(m+1)v_0A^m}.
+\]
+为区别移动中心和估计全纯函数产生的误差，记
+\[
+ \begin{aligned}
+ E_t&=\frac{\nu}{F}+\frac{\log2}{v_0}
+       +\frac{\log4+\log(2K)+\nu}{w_*},\\
+ E_h&=\frac{100K}{w_0}+\frac{\log2}{v_0}
+       +\frac{\log(200K)}{w_*}.
+ \end{aligned}
+\]
+
+\begin{proposition}[解析上界]\label{prop:analytic}
+固定插值数据及满足式 (2) 的分数。对任意趋于无穷的许可高度 \(H\)，在每个高度任取一个非零的满行数子式 \(\Delta_H\)，均有
+\begin{equation}
+ \limsup_{H\to\infty}\frac{\log|\Delta_H|}{MH}
+ \le E_t+E_h+\max\bigl\{-cL,\,-\nu\bigl(A(1-\eta)-\theta\bigr)\bigr\}.
+ \tag{12}\label{eq:upper}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+对列单项式 \(P(Y,X)=Y^hX^\gamma\)，引入整函数
+\[
+ f_{a,P}(z)=[u^a]P(e^z,z+u_1,\ldots,z+u_m)
+   =\binom{\gamma}{a}e^{hz}z^{|\gamma|-|a|}\qquad(a\le\gamma),
+\]
+当 \(a\not\le\gamma\) 时定义 \(f_{a,P}=0\)。对行 \(\rho=(j,s,\beta)\)，令
+\(z_j(t)=j\omega+\log(1+t)\)，其中对数取在 \(t=0\) 为零的分支。写
+\(\epsilon_i=j(r_i-\omega)\)、\(\tau_i(t)=G_i(t)-\log(1+t)\)。
+由 \(e^{j\omega}=1\) 得 \(e^{z_j(t)}=1+t\)，又
+\(jr_i+G_i(t)=z_j(t)+\epsilon_i+\tau_i(t)\)。
+将这两个恒等式代入式 (4)，先按 \(u\) 展开，再取 \(t^s\) 的系数。所得一行是下列行向量的有限和，标量系数与列无关。
+\[
+ \begin{gathered}
+ \lambda_{\rho,a,d,k}\bigl([t^{s-k}]f_{a,P}(z_j(t))\bigr)_P,\\
+ \lambda_{\rho,a,d,k}=\binom a\beta\binom{a-\beta}{d}
+    \epsilon^{a-\beta-d}[t^k]\prod_i\tau_i(t)^{d_i}.
+ \end{gathered}
+\]
+这里 \(a\ge\beta\)、\(w\cdot a\le H\)、\(0\le d\le a-\beta\)、\(0\le k\le s\)，向量坐标遍历所选各列。
+
+\emph{标量系数。} \(\tau_i\) 从 \(t^{T_i}\) 起才可能有非零项。因此若标量非零，则
+\(\sum_i d_i T_i\le k\)。结合 \(Fw_i\le v_0T_i\) 及 \(v_0s<H\)，得 \(w\cdot d<H/F\)。
+在 \(|t|=1/2\) 上，对数级数的绝对值级数之和为 \(\log 2\)，故
+\(\lvert\tau_i(t)\rvert\le\log 2<1\)。柯西估计遂给出
+\(\lvert[t^k]\prod_i\tau_i^{d_i}\rvert\le 2^k\)。
+由式 (2) 和 \(w_i=\lceil\log q_i\rceil\) 得
+\(\lvert\epsilon_i\rvert\le 2K q_i^{-\nu}\le2Ke^\nu e^{-\nu w_i}\)。
+两个二项式系数的乘积至多为 \(4^{|a|}\)。由
+\(|a|\le H/w_*\)、\(k\le H/v_0\)，合并可得
+\[
+ |\lambda_{\rho,a,d,k}|
+ \le \exp\bigl\{-\nu w\cdot(a-\beta)+HE_t\bigr\}.
+\]
+由于 \(w_i\ge1\)，每行可选的三元组 \((a,d,k)\) 至多有
+\(Q_H=(1+H)^{2m}(1+H/v_0)\) 个。
+
+\emph{相同指标的泰勒展开。} 每行固定一个三元组，记其指标为 \(a_\rho\)、其提取阶数为 \(\ell_\rho=s_\rho-k_\rho\)。
+记 \(T\) 为各选中行去掉标量所成的方阵，令
+\(n_a=\#\{\rho:a_\rho=a\}\)。取 \(R=100K\)，写
+\[
+ f_{a,P}(z)=\sum_{p\ge0} B_{a,p,P}(z/R)^p.
+\]
+列条件给出 \(h\le H/w_0\) 和 \(|\gamma|\le H/w_*\)。
+因而在 \(|z|=R\) 上，\(|f_{a,P}(z)|\le
+U_H:=\exp\{H(R/w_0+\log(2R)/w_*)\}\)，柯西估计给出
+\(|B_{a,p,P}|\le U_H\)。
+在 \(|t|=1/2\) 上有 \(|z_j(t)|\le 2\pi(K-1)+\log2<R/2\)，从而
+\[
+ \left|[t^\ell](z_j(t)/R)^p\right|\le 2^\ell 2^{-p}.
+\]
+按行展开 \(\det T\)。每项是上述系数的乘积乘以
+\(\det(B_{a_\rho,p_\rho,P})_{\rho,P}\)，而后一个行列式的模至多为 \(M!U_H^M\)。
+若 \(a_\rho=a_{\rho'}\) 且 \(p_\rho=p_{\rho'}\)，这两行相同，行列式即为零。
+于是每个非零项均有 \(\sum_\rho p_\rho\ge\sum_a n_a(n_a-1)/2\)。
+将 \(2^{-p_\rho}\) 分成两个相同的因子，一个用此下界估计，另一个对全部 \(p_\rho\ge0\) 求和。
+以 \(S=\sum_{p\ge0}2^{-p/2}\) 记所得常数，便有
+\[
+ |\det T|
+ \le M!\,U_H^M\,2^{\sum_\rho\ell_\rho} S^M
+     \exp\!\left(-c\sum_a n_a^2+cM\right).
+\]
+几何级数的收敛性也保证上述逐行展开绝对收敛。由
+\(\sum_\rho\ell_\rho\le MH/v_0\) 及式 (5) 所给出的 \(M=O(H^{m+1})\)，可将此式写为
+\[
+ |\det T|\le
+ \exp\!\left\{-c\sum_a n_a^2+MH\bigl(E_h+o(1)\bigr)\right\}.
+\]
+余项对所有逐行选择和选列一致。若 \(\det T=0\)，相应整项为零。
+
+\emph{低权指标的重数。} 设
+\(N_A(H)=\#\{a\in\Z_{\ge0}^m:w\cdot a\le AH\}\)。
+若至少 \(\eta M\) 行选到权重不超过 \(AH\) 的指标，柯西--施瓦茨不等式给出
+\[
+ \sum_a n_a^2\ge \frac{(\eta M)^2}{N_A(H)},\qquad
+ \frac{\eta^2 M}{H N_A(H)}\longrightarrow L .
+\]
+第二式来自式 (5) 和格点渐近 \(N_A(H)\sim (AH)^m/(m!\prod_i w_i)\)。
+在这一情形中，标量主指数 \(-\nu\sum_\rho w\cdot(a_\rho-\beta_\rho)\) 非正。
+其余情形有超过 \((1-\eta)M\) 行满足 \(w\cdot a_\rho>AH\)。
+而式 (5) 给出 \(\sum_\rho w\cdot\beta_\rho\le MH\theta\)。
+此时标量主指数至多为 \(-\nu MH(A(1-\eta)-\theta)\)。
+对至多 \(Q_H^M\) 个带标量的行列式应用三角不等式。因
+\(\log Q_H/H\to0\)，该项数对归一化指数的贡献趋于零。
+最后对非零的 \(\Delta_H\) 取对数，除以 \(MH\) 并取上极限，即得式 (12)。
+\end{proof}
+
+\section{参数选择与有限性的证明}\label{sec:parameters}
+记 \(E=E_d+E_t+E_h\)。将 (11) 的下界减去 (12) 的上界，所得差为
+\(\min\{cL,\nu(A(1-\eta)-\theta)\}-(1-D_m+E)\)。
+下面证明可使这个差严格为正。
+
+\begin{lemma}[参数选择]\label{lem:parameters}
+对每个实数 \(\nu>1\)，存在有理数 \(0<\theta<A<1\)、\(0<\eta<1\)，实数
+\(F>2/\theta\)，正整数 \(m,K\)，正有理数 \(w_0,v_0\) 和实数 \(X>0\)，
+使 (3) 成立，并使任意满足 \(w_*=\min_i w_i\ge X\) 的权重都满足
+\begin{equation}
+  \min\{cL,\,\nu(A(1-\eta)-\theta)\}>1-D_m+E .
+  \tag{13}\label{eq:gap}
+\end{equation}
+\end{lemma}
+\leanref{FixedBase.Parameters.parameterSelection}
+
+\begin{proof}
+在开区间 \((1/\nu,1)\) 内取有理数 \(t_0\)，置
+\(\theta=t_0^2,\ C=t_0^{-1}\)。恒等式
+\[
+ \nu(t_0-t_0^2)-(1-t_0)=(1-t_0)(\nu t_0-1)>0
+\]
+表明 \(\theta+(1-t_0)/\nu<t_0\)。故可取有理数 \(A,B\) 满足
+\(\theta+(1-t_0)/\nu<A<B<t_0\)。
+由 \(\nu(A-\theta)>1-t_0\)，再取充分小的正有理数 \(\eta<1\)，使
+\[
+ \delta=\nu\bigl(A(1-\eta)-\theta\bigr)-(1-t_0)>0 .
+\]
+置 \(\sigma=\min\{\delta/8,1/8\}\)，并固定
+\(F>\max\{2/\theta,\nu/\sigma\}\)。
+
+暂让维数 \(m\) 遍历正整数，令
+\[
+ K=\lfloor C^m\rfloor,\qquad w_0=B^{-m},\qquad
+ v_0=2K\theta^m w_0 .
+\]
+此时 \(K\ge1\)，而 \(w_0,v_0\) 均为正有理数。由 \(C\theta=t_0\)
+得 \(K\theta^m\le t_0^m<1\) 及 \(K\theta^m w_0/v_0=1/2\)，故 (3) 成立。
+由 \(0\le C^m-K<1\) 得 \(K/C^m\to1\)。进而 \(K^{1/m}\to C\)，
+从而 \(D_m=\frac{m}{m+2}\theta K^{1/m}\to t_0\)。另有
+\[
+ \frac K{w_0}\le (B/t_0)^m,\qquad
+ v_0\sim 2(t_0/B)^m,\qquad
+ L=\frac{\eta^2}{2(m+1)}(B/A)^m .
+\]
+因 \(A<B<t_0\)，第一项趋于零，第二项的增长快于 \(m\)，而 \(L\to\infty\)。
+因此可固定一个 \(m\)，使
+\[
+ t_0-D_m<\sigma,\qquad
+ \frac{\Lambda Fm+2\log 2}{v_0}+\frac{100K}{w_0}<\sigma,\qquad
+ cL>2 .
+\]
+
+余下的误差只涉及权重。写 \(R_K=1+\log 4+\log(2K)+\nu+\log(200K)\)，
+则总误差为
+\[
+ E=\frac{\nu}{F}
+   +\left(\frac{\Lambda Fm+2\log 2}{v_0}+\frac{100K}{w_0}\right)
+   +\left(\Lambda\sum_{i=1}^m\frac1{w_i}+\frac{R_K}{w_*}\right).
+\]
+取 \(X>(\Lambda m+R_K)/\sigma\)。当 \(w_*\ge X\) 时，最后一组之和小于
+\(\sigma\)，故 \(E<3\sigma\)。于是
+\[
+ 1-D_m+E<1-t_0+4\sigma
+   <\min\{2,\,1-t_0+\delta\}
+   \le\min\{cL,\,\nu(A(1-\eta)-\theta)\}.
+\]
+这就证明了 (13)。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:finite} 的证明]
+固定 \(b\ge2\) 和 \(\nu>1\)。若 (2) 的正整数解有无穷多组，则其分母无界，
+因为 \(q\) 有界时 \(2b^n\le(\pi+1)q\) 也有界。
+应用引理~\ref{lem:parameters} 固定参数及 \(X\)。
+依次选取 \(m\) 组解，使每个 \(w_i=\lceil\log q_i\rceil\) 同时超过 \(X\)
+和插值定理在已选权重 \(w_1,\ldots,w_{i-1}\) 下给定的阈值。
+每一步均可取 \(q_i\) 任意大，且由 \(2b^{n_i}\ge(\pi-1)q_i\)
+可令 \(n_i\) 严格递增。至此权重、分数和插值中心均已固定。
+
+在插值定理许可的任意大高度 \(H\) 处选取一个非零子式 \(\Delta_H\)，记
+\(S_H=\log|\Delta_H|/(MH)\)。设 \(l=-1+D_m-E_d\)，
+\(u=E_t+E_h-\min\{cL,\nu(A(1-\eta)-\theta)\}\)。
+由 (13)，\(g=l-u>0\)。由 (11) 与 (12)，在所有充分大的许可高度上，
+同一个 \(S_H\) 满足
+\(S_H\ge l-g/3=u+2g/3\) 及 \(S_H\le u+g/3\)，矛盾。
+故 (2) 只有有限多对正整数解。
+\end{proof}
+
+\begin{remark}[旧参数在 \(1<\nu\le2\) 时的障碍]
+文献~\cite[第~3 节]{oai} 的参数条件要求 \(C>1\)、\(0<\theta<A<B<\min\{1/C,C\theta\}\)，
+并要求 \(1-\theta<\nu(A-\theta)\)。前者给出 \(AC<1\) 和 \(A<C\theta\)，
+故 \(A^2<AC\theta<\theta\)。当 \(1<\nu\le2\) 时，后者又给出
+\(1-\theta<2(A-\theta)\)，即 \(1+\theta<2A\)。两式合并得到
+\(1+A^2<2A\)，与 \((1-A)^2\ge0\) 矛盾。在 (11) 中，同层不同标签给出
+\(D_m\to t_0\)。这使 (13) 中需要克服的主项趋于 \(1-t_0\)。
+\end{remark}
+
+\appendix
+\section{普通无理性指数与奇分子条件}\label{app:example}
+
+下面的稀疏级数给出一个普通无理性指数为 \(2\) 而奇分子临界常数沿子列趋于零的例子。令
+\[
+ n_1=1,\qquad n_{j+1}=2n_j+j,\qquad
+ \xi=1-\sum_{j\ge1}2^{-n_j}.
+\]
+由归纳法，\(n_j=3\cdot2^{j-1}-j-1\)，故 \(n_{j+1}>2n_j\)，且 \(n_{j+1}/n_j\to2\)。
+对这样的指数列，Bugeaud--Krieger--Shallit~\cite[式~(1)]{bks} 的公式给出
+\(\mu(\sum_j2^{-n_j})=\limsup_j n_{j+1}/n_j=2\)，参见~\cite{bugeaud}。
+变换 \(p/q\mapsto(q-p)/q\) 保持逼近误差及既约分母，故 \(\mu(\xi)=2\)。
+
+令 \(q_j=2^{n_j}\)、\(p_j=q_j-\sum_{k\le j}2^{n_j-n_k}\)。求和中只有最后一项为奇数，故 \(p_j\) 为奇数。直接截断级数可得
+\[
+ q_j\xi=p_j-r_j,\qquad
+ r_j=\sum_{k>j}2^{n_j-n_k}
+     =2^{-n_j-j}\bigl(1+O(2^{1+n_{j+1}-n_{j+2}})\bigr).
+\]
+这里将从 \(k=j+2\) 起的尾和以从指数 \(n_{j+2}\) 起的几何级数估计。因此
+\(q_j\operatorname{dist}(q_j\xi,2\Z+1)\sim2^{-j}\)。若 \(c=\pi\xi/2\)，则
+\[
+ \frac{\tan(cq_j)}{q_j}
+ =\frac{\cot(\pi r_j/2)}{q_j}
+ \sim\frac{2^{j+1}}{\pi}.
+\]
+这说明固定分母的临界常数还取决于被逼近的数。具体地，第~\ref{sec:analytic}~节在 \(\omega=2\pi\ii\) 处用了 \(e^\omega=1\)。将 \(\alpha\) 换为 \(\xi\) 会把逼近目标 \(\pi\) 换为 \(2/\xi\)。从级数前两项及余项上界 \(1/128\) 得 \(1/3<\xi<1/2\)，于是 \(\pi<4<2/\xi<6<2\pi\)，相应的 \(2\ii(2/\xi)\) 不是指数函数的周期。
+
+在底数 \(2\) 时，还可直接比较两种临界条件。若 \(2^n\|2^n\alpha\|\to\infty\)，则奇整数距离给出的量也趋于无穷。反之，若 \(2^n\|2^n\alpha\|\) 在某无穷子列上有界，取最近整数 \(p=2^r u\)，其中 \(u\) 为奇数。由于 \(0<\alpha=2/\pi<1\)，充分大时 \(0<p<2^n\)，故 \(k=n-r>0\)。沿该子列，
+\[
+ 2^k|2^k\alpha-u|=2^{-2r}\,2^n\|2^n\alpha\|.
+\]
+又 \(u/2^k=p/2^n\to\alpha\)。若 \(k\) 在某无穷子列上有界，则其中的有理数分母有界、数值也有界，不能收敛于无理数 \(\alpha\)。故 \(k\to\infty\)，上式给出奇整数距离临界量的有界子列。对于一般复合底数，第~\ref{sec:arithmetic}~节直接在 \(\Z[\ii]\) 中提出 \(b^{e_H}\)，对每个素因子 \(p\mid b\) 同时保留 \(p^{e_Hv_p(b)}\)。
+
+\section{形式化对应与复现}\label{app:lean}
+\begingroup\small
+
+本文的主证明在 Lean~4.34.1 中核验。以下按数学步骤给出声明。除另行标出的命名空间外，声明名均省略共同前缀 \leanid{FixedBase.}。
+
+\paragraph{几何输入与矩阵。}
+\leanid{QuadraticPi.PAWeightGeometry.separatedWeightPA} 给出定理~\ref{thm:interpolation} 的形式化证明，取自文献~\cite{chud} 的 v1 源码附件。
+命名空间 \leanid{QuadraticPi.SeparatedWeightPA} 中的 \leanid{cofinal_truncatedLog_minors}
+给出截断后任意大高度处的非零子式。式~\eqref{eq:matrix}、\eqref{eq:rows} 的对应项位于
+\leanid{OAI.PiExponent} 中，分别为 \leanid{InterpolationMatrix.entry}、
+\leanid{MatrixCounting.tendsto_rowCount_normalized} 和 \leanid{MatrixArithmetic.meanRowWeight_le_theta}。
+
+\paragraph{算术下界。}
+在 \leanid{FixedBase.ConcreteArithmetic} 中，\leanid{concrete_row_sum} 证明 \eqref{eq:translate}。
+构造 \eqref{eq:power-factor} 的共同幂因子时，\leanid{minimum_choice} 的证明选取达到 \(e_H\) 的标签。
+\leanid{selectedMinor_power_certificate} 的公开结论给出一组同层互异的标签 \(\mathbf a\)，以及末项写为 \(e(\mathbf a)\log b\) 的 \eqref{eq:rescale}。等式 \(e(\mathbf a)=e_H\) 用于内部证明。
+式~\eqref{eq:layer} 对应 \leanid{BoxPacking.finite_layer_eq9}。式~\eqref{eq:packing} 对应 \leanid{Packing.eventual_packing_eq10}。
+后一定理直接对增维单纯形计数，给出与正文黎曼和论证相同的一致下界。
+\leanid{Packing.power_rounding_sum} 控制一次取整损失，\leanid{log_denominator_le} 控制清分母成本。
+\leanid{Witness.lower} 给出 \eqref{eq:lower} 的逐误差陈述，对所有充分大的实高度和每个非零选列子式同时成立。
+
+\paragraph{解析上界与参数。}
+在 \leanid{OAI.PiExponent.PowerAnalytic} 中，\leanid{actual_minor_expansion} 实现逐行展开，
+\leanid{norm_choiceMatrix_le} 对所有测试行列式给出范数界，
+\leanid{actual_minor_analytic_bound} 给出非零子式的有限高度对数界。
+\leanid{Witness.upper} 给出 \eqref{eq:upper} 的逐误差形式。
+\leanid{Parameters.parameterSelection} 实现引理~\ref{lem:parameters} 对每个 \(\nu>1\) 的选择。
+\leanid{old_parameters_empty} 证明旧参数不相容。
+\leanid{Selection.badData_of_not_bound} 按阈值选择逼近分数，
+\leanid{exists_cofinalWitness_of_not_bound} 产生任意大高度处的非零子式，
+\leanid{Witness.not_cofinal} 在同一子式上导出矛盾。
+
+\paragraph{主定理与推论。}
+式~\eqref{eq:finite} 及 \eqref{eq:distance} 分别对应 \leanid{finite_power_approximation_pairs}
+及 \leanid{eventually_strict_distance_two_div_pi}。
+\leanid{exponentSpectrum_two_div_pi} 将可无穷次实现的非负指数集合识别为 \(\{0\}\)，
+\leanid{vb_two_div_pi} 和 \leanid{vbExtended_two_div_pi} 分别给出实数和扩展非负实数上确界的值。
+\leanid{tangent_limit} 证明推论~\ref{cor:tangent} 的正切极限。其辅助估计写为
+\(|\tan x|\,\|2x/\pi\|\le1\)，按通常的正切定义取 \(\cos x\ne0\)。Lean 的 \leanid{Real.tan} 在极点按除零约定取零，形式化也处理了该分支。
+推论中的余切恒等式、常数 \(2/\pi\) 的速率界、\(H_b(n)\) 的对数极限以及附录~\ref{app:example} 的例子由本文给出自然语言证明。
+
+\paragraph{公理依赖。}
+最终声明及查询为
+\begin{verbatim}
+#check (FixedBase.vb_two_div_pi :
+  (b : Nat) -> 2 <= b -> FixedBase.vb b (2 / Real.pi) = 0)
+#print axioms FixedBase.vb_two_div_pi
+\end{verbatim}
+Lean 输出的全部传递公理为
+\[
+ \text{\ttfamily [propext, Classical.choice, Quot.sound]}.
+\]
+三项依次为命题外延性、经典选择与商类型的等同性规则。几何插值定理作为已证声明导入。
+项目的 \leanid{verification.log} 记录了以官方 mathlib 为基础的内核重放。记录中，886 个附加模块共重放 12,368 条不同声明及 48 份重复定理证明，16 个核验终点都只依赖这三项公理。
+
+\paragraph{复现。}
+解压 \leanid{fixed_base_lean.zip}。备妥 Git、Python 3.9 或更高版本，以及项目 \leanid{lean-toolchain} 指定的 Lean~4.34.1 和 Lake。在解压目录运行
+\begin{verbatim}
+cd lean-proof
+lake exe cache get
+python scripts/verify.py --jobs 3 --replay
+\end{verbatim}
+首次运行需联网。项目将 mathlib 固定在提交 \leanid{d13f23b723b8a846827a245b89c10fc7d3f11612}，
+从固定版 arXiv 源码编译 846 个几何依赖模块。逐项声明列于 \leanid{FixedBase/Audit.lean}，
+详细核验结果写入 \leanid{verification.log}。
+
+独立的整数算例可在研究目录运行 \texttt{python audit\_determinant.py} 复算。
+脚本用 Python 和 SymPy 按式~\eqref{eq:translate} 逐行比较两个 \(8\times8\) 子式，按实际截断次数用 \(\operatorname{lcm}(1,\ldots,T_i-1)\) 清分母。
+对 \(b=2\)、\(P_1/q_1=16/5\)，枚举同层互异的标签保证整除阶至少为 \(18\)，实测为 \(63\)。
+对 \(b=6\)、\((P_1/q_1,P_2/q_2)=(12/3,72/21)\)，相应的数值为 \(5\) 和 \(41\)。
+这里整除阶指使清分母后的高斯整数行列式属于 \(b^e\Z[\ii]\) 的最大整数 \(e\)。
+
+\pdfbookmark[1]{参考文献}{paper.references}
+\begin{thebibliography}{9}
+\bibitem{ab} M. Amou and Y. Bugeaud.
+\emph{Exponents of Diophantine approximation and expansions in integer bases}.
+J. Lond. Math. Soc. (2) \textbf{81} (2010), 297--316.
+\href{https://doi.org/10.1112/jlms/jdp070}{doi:10.1112/jlms/jdp070}.
+\bibitem{bennett} M. A. Bennett and Y. Bugeaud.
+\emph{Effective results for restricted rational approximation to quadratic irrationals}.
+Acta Arith. \textbf{155} (2012), 259--269.
+\href{https://doi.org/10.4064/aa155-3-3}{doi:10.4064/aa155-3-3}.
+\bibitem{bugeaud} Y. Bugeaud. \emph{Diophantine approximation and Cantor sets}.
+Math. Ann. \textbf{341} (2008), 677--684.
+\href{https://irma.math.unistra.fr/~bugeaud/travaux/IrratK1.pdf}{作者稿}.
+\bibitem{bks} Y. Bugeaud, D. Krieger and J. Shallit.
+\emph{Morphic and automatic words: maximal blocks and Diophantine approximation}.
+Acta Arith. \textbf{149} (2011), 181--199. \href{https://doi.org/10.4064/aa149-2-7}{doi:10.4064/aa149-2-7}.
+\bibitem{chud} G. V. Chudnovsky.
+\emph{Irrationality exponents of logarithmic numbers: Values, quotients, and graded approximation}.
+\href{https://arxiv.org/abs/2610.28079v1}{arXiv:2610.28079v1}, 2026.
+\bibitem{ljz} J. Liu, K. Jiang and P. Zhang.
+\emph{Irrationality exponents of logarithms of positive rational numbers}.
+\href{https://arxiv.org/abs/2610.10192v3}{arXiv:2610.10192v3}, 2026.
+\bibitem{oai} OpenAI. \emph{The irrationality exponent of \(\pi\) is 2}.
+预印本，2026 年 9 月 24 日。
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-irrationality-exponent-of-pi-is-2-September-24-2026/paper.pdf}{论文及固定版本}
+（提交 \leanid{3344da59991ed94f9ba711217b29c1d760badfa6}）。
+\bibitem{ridout} D. Ridout. \emph{The \(p\)-adic generalization of the Thue--Siegel--Roth theorem}.
+Mathematika \textbf{5} (1958), 40--48.
+\href{https://doi.org/10.1112/S0025579300001339}{doi:10.1112/S0025579300001339}.
+\bibitem{yu} Y.-K. Yu. \emph{The base-\(b\) irrationality exponent of \(\pi\) is one}.
+\href{https://arxiv.org/abs/2612.06532}{arXiv:2612.06532}, 2026.
+\bibitem{yu-ridout}
+余荫铠，\emph{Ridout's theorem for \(\pi\)}，
+\href{https://arxiv.org/abs/2612.11441}{arXiv:2612.11441}，2026。
+
+\end{thebibliography}
+\endgroup
+\end{document}

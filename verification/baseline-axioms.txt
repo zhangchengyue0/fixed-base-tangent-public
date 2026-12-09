@@ -1,0 +1,22 @@
+Historical baseline build and axiom evidence (not a claim of a fresh run).
+Source snapshot: a1f576fa9e853db1676d0642f5fabb47f0be56f9.
+Runtime: Lean 4.34.1.
+
+Replaying 12368 distinct declarations and 48 repeated theorem bodies in 886 modules (25 unsafe/partial skipped)
+  FixedBase.ConcreteArithmetic.selectedMinor_power_certificate  axioms = #[propext, Classical.choice, Quot.sound]
+  FixedBase.BoxPacking.finite_layer_eq9  axioms = #[propext, Classical.choice, Quot.sound]
+  FixedBase.Packing.eventual_packing_eq10  axioms = #[propext, Classical.choice, Quot.sound]
+  FixedBase.Witness.lower  axioms = #[propext, Classical.choice, Quot.sound]
+  FixedBase.Parameters.parameterSelection  axioms = #[propext, Classical.choice, Quot.sound]
+  FixedBase.Selection.badData_of_not_bound  axioms = #[propext, Classical.choice, Quot.sound]
+  FixedBase.Witness.upper  axioms = #[propext, Classical.choice, Quot.sound]
+  QuadraticPi.PAWeightGeometry.separatedWeightPA  axioms = #[propext, Classical.choice, Quot.sound]
+  FixedBase.exists_cofinalWitness_of_not_bound  axioms = #[propext, Classical.choice, Quot.sound]
+  FixedBase.powerNumeratorBound  axioms = #[propext, Classical.choice, Quot.sound]
+  FixedBase.finite_power_approximation_pairs  axioms = #[propext, Classical.choice, Quot.sound]
+  FixedBase.eventually_strict_distance_two_div_pi  axioms = #[propext, Classical.choice, Quot.sound]
+  FixedBase.exponentSpectrum_two_div_pi  axioms = #[propext, Classical.choice, Quot.sound]
+  FixedBase.vb_two_div_pi  axioms = #[propext, Classical.choice, Quot.sound]
+  FixedBase.vbExtended_two_div_pi  axioms = #[propext, Classical.choice, Quot.sound]
+  FixedBase.tangent_limit  axioms = #[propext, Classical.choice, Quot.sound]
+Verified 12368 distinct declarations plus 48 repeated theorem bodies; replay and endpoint audit 312288 ms; total 325060 ms

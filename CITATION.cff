@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "If you cite this work, please cite the manuscript."
+type: software
+title: "Fixed-Base Approximation to 2/π and the Growth of tan(bⁿ)"
+authors:
+  - family-names: Zhang
+    given-names: Chengyue

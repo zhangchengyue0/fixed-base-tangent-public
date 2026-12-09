@@ -1,0 +1,901 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=26mm,right=26mm,top=23mm,bottom=25mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xurl}
+\usepackage[unicode,hidelinks,bookmarksnumbered,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={Fixed-Base Approximation to 2/π and the Growth of tan(bⁿ)},
+  pdfauthor={Chengyue Zhang},pdfsubject={Restricted Diophantine approximation},
+  pdfkeywords={fixed-base exponent, interpolation determinant, tangent function}}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.4em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\leanid}[1]{\hspace{0pt}{\small\nolinkurl{#1}}\hspace{0pt}}
+\newcommand{\leanref}[1]{\par\nopagebreak[3]\noindent{\small\emph{Lean theorem.}\enspace\leanid{#1}.}\par}
+\begin{document}
+\title{Fixed-Base Approximation to \(2/\pi\)\\and the Growth of \(\tan(b^n)\)}
+\author{Chengyue Zhang}
+\date{}
+\maketitle
+\begin{abstract}
+For each integer \(b\ge2\), we prove that the fixed-base approximation exponent
+\(v_b(2/\pi)\) is zero. More precisely, for every \(\nu>1\), only finitely
+many pairs of positive integers \((n,q)\) satisfy \(|\pi-2b^n/q|\le q^{-\nu}\).
+A separated-weight interpolation theorem supplies a nonzero minor.
+We clear denominators, translate the rows to a common center, and
+extract a common power of \(b\) from the Gaussian integer determinant.
+In each nonzero term of its expansion, rows of the same order must use
+distinct multi-indices. After undoing the scaling, a lattice packing
+bound for their total weight gives an arithmetic lower bound for the
+original minor. This contradicts an upper bound obtained from the
+periodicity of the complex exponential. In particular,
+\(|\tan(b^n)|/b^n\to0\) for every fixed \(b\ge2\).
+\end{abstract}
+\smallskip\noindent\textit{Keywords.} Restricted Diophantine approximation,
+fixed-base exponent, interpolation determinant, tangent function.
+
+\paragraph{Related work.}
+Yin-Kai Yu~\cite{yu} proves the corresponding fixed-base exponent
+statement for approximations to \(\pi\) with a \emph{denominator} of the
+form \(b^n\). The present argument instead imposes the power restriction
+on the \emph{numerator} of an approximation to \(\pi\), or equivalently
+on the denominator of an approximation to \(2/\pi\). The two results
+use related common-base divisibility mechanisms, but taking reciprocals
+swaps the numerator and denominator constraints rather than identifying
+the two statements.
+
+
+Yu's \emph{Ridout's theorem for \(\pi\)}~\cite[Theorem~1.1]{yu-ridout}
+does allow fixed-prime factors of the numerator, including for unreduced fractions,
+and implies the main conclusion here. Indeed, take \(B=b^n\), let \(q\) be the nearest
+integer to \(2B/\pi\), and apply Yu's theorem to \(p=2B\), using the primes dividing
+\(b\) on the numerator side and none on the denominator side. For every
+\(\delta>0\), it gives
+\(\left|\pi-2B/q\right|>Bq^{-2-\delta}\) for all sufficiently large \(n\).
+Multiplying by \(q/\pi\) and using \(q\asymp B\) gives
+\(\|2B/\pi\|\ge c_\delta B^{-\delta}\) for a constant \(c_\delta>0\).
+Choosing \(\delta<\varepsilon\) gives the strict bound below. The present
+manuscript gives an independent proof of this fixed-base case and a Lean
+formalization of its main conclusions.
+
+\section{Main theorem and consequences}\label{sec:main}
+
+Write \(\|x\|=\min_{k\in\Z}|x-k|\). For an integer \(b\ge2\) and an
+irrational real number \(x\), Amou and Bugeaud~\cite[Definition~1]{ab} define
+\[
+ v_b(x)=\sup\{v\ge0:\ \|b^nx\|<b^{-nv}\ \text{for infinitely many positive integers }n\}.
+\]
+If the inequality holds infinitely often for some \(v>0\), then fractions
+with denominator \(b^n\) approximate \(x\) with exponent \(1+v\).
+Thus the ordinary irrationality exponent \(\mu(x)=2\) gives \(v_b(x)\le1\).
+The equality \(\mu(\pi)=2\) is proved in~\cite[Theorem~1.1]{oai}, and
+invariance under nonconstant rational fractional linear transformations gives
+\(\mu(2/\pi)=2\). For algebraic irrationals, Ridout's theorem gives
+\(v_b(x)=0\)~\cite{ridout}. See also~\cite[(1.2)]{bennett}.
+For the transcendental number \(2/\pi\), we use the period \(2\pi\ii\) of the
+complex exponential.
+
+\begin{theorem}\label{thm:main}
+Fix an integer \(b\ge2\). For every real \(\varepsilon>0\), there exists
+\(N=N(b,\varepsilon)\) such that
+\begin{equation}
+ \left\|b^n\frac{2}{\pi}\right\|>b^{-\varepsilon n}
+ \qquad(n\ge N).
+ \tag{1}\label{eq:distance}
+\end{equation}
+In particular, \(v_b(2/\pi)=0\).
+\end{theorem}
+
+Taking reciprocals transfers the power restriction from the denominator of
+an approximation to \(2/\pi\) to the numerator of an approximation to \(\pi\).
+We shall prove the following finiteness theorem.
+
+\begin{theorem}[Finiteness of power-numerator approximations]\label{thm:finite}
+For each integer \(b\ge2\) and each real \(\nu>1\), the inequality
+\begin{equation}
+ \left|\pi-\frac{2b^n}{q}\right|\le q^{-\nu}
+ \tag{2}\label{eq:finite}
+\end{equation}
+has only finitely many solutions in positive integers \((n,q)\).
+The denominator \(q\) may be any positive integer, with no parity or
+coprimality condition.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} from Theorem~\ref{thm:finite}]
+Put \(\alpha=2/\pi\). Suppose that \eqref{eq:distance} fails infinitely
+often for some \(\varepsilon>0\). For each exceptional \(n\), choose an
+integer \(q\) nearest to \(\alpha b^n\). Along this subsequence
+\(q\sim\alpha b^n\), so \(q\) is eventually positive and tends to infinity.
+Moreover,
+\[
+ \left|\pi-\frac{2b^n}{q}\right|
+ =\frac{\pi}{q}\left|q-\alpha b^n\right|
+ \le\frac{\pi}{q}b^{-\varepsilon n}
+ \ll_\varepsilon q^{-1-\varepsilon}.
+\]
+For sufficiently large \(q\), the implied constant is absorbed into
+\(q^{\varepsilon/2}\). The resulting bound \(q^{-1-\varepsilon/2}\)
+contradicts Theorem~\ref{thm:finite} with \(\nu=1+\varepsilon/2\).
+Equation~\eqref{eq:distance} excludes each \(v>0\), whereas \(v=0\)
+belongs to the defining set because \(\|b^n\alpha\|\le1/2<1\).
+Its supremum is therefore zero.
+\end{proof}
+
+\begin{corollary}\label{cor:tangent}
+Let \(d_b(n)=\operatorname{dist}(\alpha b^n,2\Z+1)\) and
+\(H_b(n)=b^n d_b(n)\), where \(\alpha=2/\pi\).
+For each \(0<\varepsilon<1\) and all sufficiently large \(n\),
+\[
+ b^{(1-\varepsilon)n}<H_b(n)\le b^n,\qquad
+ \frac{|\tan(b^n)|}{b^n}\le\frac2\pi b^{-(1-\varepsilon)n}.
+\]
+Consequently \(\log H_b(n)/(n\log b)\to1\) and \(|\tan(b^n)|/b^n\to0\).
+Angles are measured in radians.
+\end{corollary}
+
+\begin{proof}
+The irrationality of \(\pi\) implies that \(\alpha b^n\) is never an integer,
+so \(0<d_b(n)<1\). In particular, \(b^n\) is never a pole of the tangent,
+since otherwise \(\pi=2b^n/(2k+1)\) for some integer \(k\).
+Choose the odd integer \(2k+1\) nearest to \(\alpha b^n\). Periodicity
+and oddness of the tangent give
+\[
+ |\tan(b^n)|=\cot\!\left(\frac{\pi d_b(n)}2\right),\qquad
+ \frac{|\tan(b^n)|}{b^n}
+ =\frac{d_b(n)\cot(\pi d_b(n)/2)}{H_b(n)}.
+\]
+Since \(\tan u\ge u\) for \(0<u<\pi/2\), the numerator of the last
+fraction is at most \(2/\pi\). The asserted inequalities follow from
+\(d_b(n)\ge\|\alpha b^n\|\) and \eqref{eq:distance}. Letting
+\(\varepsilon\downarrow0\) gives the logarithmic limit, and taking
+\(\varepsilon=1/2\) gives the tangent limit.
+\end{proof}
+
+These identities also describe the critical approximation constant.
+If \(H_b(n)\le C\) on an infinite subsequence for some \(C>0\), then
+\(d_b(n)\to0\) along it and \(d_b(n)\cot(\pi d_b(n)/2)\to2/\pi\).
+The lower limit of the tangent ratio on this subsequence is at least
+\(2/(\pi C)\). Hence the ratio tends to zero exactly when \(H_b(n)\to\infty\).
+Since
+\[
+ H_b(n)=b^{2n}\min_{p\in2\Z+1}\left|\alpha-\frac p{b^n}\right|,
+\]
+this is equivalent to finiteness, for each \(C>0\), of the exponents \(n\)
+for which some odd numerator gives an error at most \(Cb^{-2n}\).
+The proof establishes the existence of \(N(b,\varepsilon)\).
+
+\section{The interpolation matrix and a nonzero minor}\label{sec:interpolation}
+
+Fix \(b\ge2\) and \(\nu>1\). Assuming infinitely many solutions to
+\eqref{eq:finite}, we obtain two estimates for the same minor. They will
+contradict each other in Section~\ref{sec:parameters}. Write
+\(w\cdot a=\sum_i w_i a_i\) and \(|a|=\sum_i a_i\). Multi-indices have
+nonnegative integer coordinates. We interpret their ordering and binomial
+coefficients coordinatewise. All logarithms are natural.
+
+\begin{theorem}[Separated-weight interpolation, {\cite[Theorem~2.1]{oai}}]\label{thm:interpolation}
+Let \(m,K\ge1\) be integers and \(w_0,v_0,\theta\) positive rational numbers
+such that \(0<\theta<1\) and
+\begin{equation}
+ K\theta^m<1,\qquad K(w_0/v_0)\theta^m<1.
+ \tag{3}\label{eq:volume}
+\end{equation}
+There exist threshold functions \(T'_i(w_1,\ldots,w_{i-1})\) with the
+following property. Choose positive rational weights \(w_i\) successively
+above the corresponding thresholds. For each \(i\), let
+\(c_{0i},\ldots,c_{K-1,i}\in\C\) be pairwise distinct. Let \(\mathcal P_H\)
+be the complex span of the monomials \(Y^hX^\gamma\) with
+\(w_0h+w\cdot\gamma\le H\). At center \(j\), substitute
+\[
+ Y=1+t,\qquad X_i=c_{ji}+u_i+\log(1+t).
+\]
+and extract the coefficients \([t^su^\beta]\) for which
+\(v_0s+(w\cdot\beta)/\theta<H\). There exists an integer \(D\ge1\),
+depending only on the weights and the fixed parameters, such that for all
+sufficiently large multiples \(H\) of \(D\), the linear map on \(\mathcal P_H\)
+that records these coefficients at all centers is surjective. The lower
+threshold for \(H\) may depend on the centers.
+\end{theorem}
+
+The interpolation hypotheses concern the weights and the centers. The
+exponent \(\nu\) enters when we estimate the matrix entries. For further
+forms of the geometric input see~\cite[Theorem~2]{ljz}
+and~\cite[Theorem~5.1 and Corollary~5.2]{chud}.
+
+An infinite set of solutions to \eqref{eq:finite} has unbounded denominators,
+since \(2b^n\le(\pi+1)q\). Given data satisfying \eqref{eq:volume}, choose
+solutions \((n_i,q_i)\) in succession with \(q_i\ge2\) large enough for
+\(w_i=\lceil\log q_i\rceil\) to exceed the corresponding geometric threshold.
+Put
+\[
+ P_i=2b^{n_i},\qquad w_*=\min_iw_i,\qquad
+ r_i=2\ii P_i/q_i,\qquad \omega=2\pi\ii .
+\]
+Since \(P_i/q_i\ge\pi-1>2\), we have \(q_i<b^{n_i}\).
+Take \(c_{ji}=jr_i\) for \(0\le j<K\). Each \(r_i\ne0\), so the centers
+meet the distinctness condition in every coordinate.
+
+Fix \(F>2/\theta\) and put
+\[
+ T_i=\left\lceil Fw_i/v_0\right\rceil,\qquad
+ G_i(t)=\sum_{1\le k<T_i}(-1)^{k+1}\frac{t^k}{k}.
+\]
+In \(\C[[t,u_1,\ldots,u_m]]\), assign weight \(v_0\) to \(t\) and
+\(w_i/\theta\) to \(u_i\). The monomials of weight at least \(H\)
+generate an ideal. Replacing \(\log(1+t)\) by \(G_i(t)\) amounts to
+translating \(u_i\) by \(G_i(t)-\log(1+t)\). Each term of the difference
+has weight at least \(v_0T_i>w_i/\theta\). Both the translation and its
+inverse preserve the ideal, so the induced map on the quotient is an
+automorphism. The truncated interpolation map is therefore surjective.
+
+Its rows are indexed by \(\rho=(j,s,\beta)\) and its columns by
+\((h,\gamma)\). The corresponding entry is
+\begin{equation}
+ [t^su^\beta](1+t)^h\prod_{i=1}^m
+       (jr_i+G_i(t)+u_i)^{\gamma_i}\in\Q(\ii).
+ \tag{4}\label{eq:matrix}
+\end{equation}
+At each of the heights furnished by Theorem~\ref{thm:interpolation},
+surjectivity yields \(M\) distinct columns whose minor on all \(M\) rows
+has nonzero determinant \(\Delta_H\). Call these heights admissible.
+All limits in \(H\) below are taken along admissible heights.
+Scale the row coordinates to \(v_0s/H\) and \(w_i\beta_i/(\theta H)\).
+The resulting Riemann sums converge because the unit \((m+1)\)-simplex
+has volume \(1/(m+1)!\) and its boundary has measure zero. Thus
+\begin{equation}
+ M\sim\frac{K\theta^mH^{m+1}}{(m+1)!\,v_0\prod_iw_i},
+ \qquad
+ \bar\beta_H:=\frac{1}{MH}\sum_\rho w\cdot\beta_\rho\le\theta .
+ \tag{5}\label{eq:rows}
+\end{equation}
+The inequality holds at each positive height with at least one row, since every
+row satisfies \(w\cdot\beta_\rho<\theta H\).
+
+\section{Power divisibility and the arithmetic lower bound}\label{sec:arithmetic}
+
+Fix an admissible height \(H\). Let \(\mathcal J_H\) be the columns of a
+nonzero minor \(\Delta_H\), with all \(M\) rows \(\rho=(j,s,\beta)\). Put
+\[
+ \ell_i=\operatorname{lcm}(1,\ldots,T_i),\qquad
+ D_H=\prod_{i=1}^m\ell_i^{\lfloor H/w_i\rfloor}.
+\]
+Multiply column \((h,\gamma)\) by \(\prod_iq_i^{\gamma_i}\) and row
+\(\rho\) by \(D_H\prod_iq_i^{-\beta_i}\). Denote the resulting square
+matrix by \(\widetilde M_H\). For \(\beta\le\gamma\), its entry is
+\[
+ D_H\binom{\gamma}{\beta}[t^s](1+t)^h
+ \prod_i(2\ii jP_i+q_iG_i(t))^{\gamma_i-\beta_i}.
+\]
+If some \(\beta_i>\gamma_i\), the entry is zero. Since
+\(\ell_i G_i\in\Z[t]\) and \(\gamma_i\le\lfloor H/w_i\rfloor\), every entry
+belongs to \(\Z[\ii]\).
+
+\begin{lemma}[Translation to a common center]\label{lem:translation}
+Each row of the scaled matrix has the expansion
+\begin{equation}
+ \widetilde R_{j,s,\beta}
+ =\sum_{\substack{a\ge\beta\\w\cdot a\le H}}
+   \binom a\beta\prod_i(2\ii jP_i)^{a_i-\beta_i}\,U_{s,a}.
+ \tag{6}\label{eq:translate}
+\end{equation}
+where \(U_{s,a}\) is a Gaussian integer row vector depending only on
+\((s,a)\). Let \(\mathcal S_H\) be the set of rowwise choices
+\(\mathbf a=(a_\rho)_\rho\) that give a nonzero term when we expand the
+determinant using \eqref{eq:translate}. Then \(\mathcal S_H\ne\varnothing\),
+and in each such choice the \(a_\rho\) are distinct at each fixed order
+\(s\). Set
+\[
+ e(\mathbf a)=\sum_{\rho,i}n_i(a_{\rho i}-\beta_{\rho i}),\qquad
+ e_H=\min_{\mathbf a\in\mathcal S_H}e(\mathbf a).
+\]
+Then
+\begin{equation}
+ \det\widetilde M_H\in b^{e_H}\Z[\ii]\setminus\{0\},\qquad
+ |\det\widetilde M_H|\ge b^{e_H}.
+ \tag{7}\label{eq:power-factor}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For \(a\le\gamma\), define
+\[
+ U_{s,a}(h,\gamma)
+   =D_H\binom{\gamma}{a}[t^s](1+t)^h
+      \prod_i(q_iG_i(t))^{\gamma_i-a_i},
+\]
+and set the remaining coordinates to zero. The same denominator bound
+gives \(U_{s,a}\in\Z[\ii]^M\). Apply the binomial theorem in each coordinate
+and use
+\(\binom{\gamma}{\beta}\binom{\gamma-\beta}{a-\beta}
+=\binom{\gamma}{a}\binom{a}{\beta}\) to obtain \eqref{eq:translate}, with
+the convention \(0^0=1\). Any \(a\) occurring in a column satisfies
+\(a\le\gamma\), whence \(w\cdot a\le H\).
+
+By multilinearity, each term in the determinant is the product of the
+chosen scalars times the determinant with rows \(U_{s_\rho,a_\rho}\).
+Two equal pairs \((s_\rho,a_\rho)\) give equal rows and a zero determinant.
+Because \(\Delta_H\ne0\) and the scaling factors are positive, some term
+is nonzero. The identity \(P_i=2b^{n_i}\) gives a factor \(b^{e(\mathbf a)}\)
+in the scalar product of each nonzero term, and all remaining factors
+belong to \(\Z[\ii]\). Thus \(b^{e_H}\) divides the sum. The quotient is
+a nonzero Gaussian integer, so its modulus is at least one. This proves
+\eqref{eq:power-factor}, including for composite \(b\) and when \(P_i\)
+and \(q_i\) have common factors.
+\end{proof}
+
+Undoing the row and column scalings in \eqref{eq:power-factor} gives
+\begin{equation}
+ \log|\Delta_H|\ge -M\log D_H
+ -\sum_{(h,\gamma)\in\mathcal J_H}\sum_i\gamma_i\log q_i
+ +\sum_{\rho,i}\beta_{\rho i}\log q_i+e_H\log b .
+ \tag{8}\label{eq:rescale}
+\end{equation}
+Every column satisfies \(\sum_i\gamma_i\log q_i\le w\cdot\gamma\le H\).
+Fix a choice \(\mathbf a\) attaining \(e_H\). Since \(q_i<b^{n_i}\),
+\(a_{\rho i}\ge\beta_{\rho i}\), and \(w_i-1\le\log q_i\), we have
+coordinatewise
+\[
+ \beta_{\rho i}\log q_i+(a_{\rho i}-\beta_{\rho i})n_i\log b
+ \ \ge\ a_{\rho i}\log q_i\ \ge\ a_{\rho i}(w_i-1).
+\]
+Since \(\sum_i a_{\rho i}\le H/w_*\) for every row, the last two terms
+in \eqref{eq:rescale} together contribute at least
+\(\sum_\rho w\cdot a_\rho-MH/w_*\).
+The following bounds hold for every \(\mathbf a\in\mathcal S_H\), hence
+also for the choice attaining the minimum exponent.
+
+\begin{lemma}[Lattice weights at a fixed order]\label{lem:layer}
+For an integer \(0\le s<H/v_0\), put \(x_s=\theta(H-v_0s)\),
+\(N(x)=\#\{a\in\Z_{\ge0}^m:w\cdot a<x\}\), and \(r_s=K N(x_s)\).
+For every \(\mathbf a\in\mathcal S_H\),
+\begin{equation}
+ \frac{1}{r_s}\sum_{\rho:\,s_\rho=s}w\cdot a_\rho
+ \ \ge\ \frac{m}{m+1}K^{1/m}\theta(H-v_0s)-\frac12\sum_i w_i .
+ \tag{9}\label{eq:layer}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The simplex \(S_x=\{y\in\R_{\ge0}^m:w\cdot y<x\}\) has volume \(Vx^m\),
+where \(V=(m!\prod_iw_i)^{-1}\). Rounding \(y\in S_x\) down in every
+coordinate gives \(w\cdot\lfloor y\rfloor<x\), so \(N(x)\) unit boxes
+cover \(S_x\) and \(N(x)\ge Vx^m\).
+
+There are exactly \(r_s\) rows of order \(s\), and their \(a_\rho\) are
+distinct. The corresponding boxes \(a_\rho+[0,1)^m\) are disjoint, so
+their union \(B\) has volume \(r_s\). Take \(z=(r_s/V)^{1/m}\).
+Then \(S_z\) has the same volume as \(B\). On \(B\setminus S_z\),
+\(w\cdot y\ge z\), whereas on \(S_z\setminus B\), \(w\cdot y\le z\).
+The difference sets have equal volume, hence
+\(\int_B w\cdot y\,dy\ge\int_{S_z}w\cdot y\,dy\).
+The mean on \(S_z\) is
+\((Vz^m)^{-1}\int_0^z u\,d(Vu^m)=mz/(m+1)\). The mean on \(B\) is the
+average weight of the chosen lattice points plus \(\tfrac12\sum_iw_i\).
+Now \(z\ge K^{1/m}x_s\), giving \eqref{eq:layer}.
+\end{proof}
+
+Average \eqref{eq:layer} with weights \(r_s/M\). In the row simplex of
+\eqref{eq:rows}, the lattice average of \(v_0s/H\) tends to \(1/(m+2)\).
+Indeed, scaling the other coordinates to \(w_i\beta_i/(\theta H)\) gives
+Riemann sums on the unit \((m+1)\)-simplex. Its \(m+2\) barycentric
+coordinates sum to one and have equal means by symmetry.
+The weights are fixed, so \(\sum_iw_i/(2H)\to0\). We obtain
+\begin{equation}
+ \liminf_{H\to\infty}\frac1{MH}
+   \min_{\mathbf a\in\mathcal S_H}\sum_\rho w\cdot a_\rho
+ \ \ge\ D_m,\qquad D_m=\frac{m}{m+2}\,\theta K^{1/m}.
+ \tag{10}\label{eq:packing}
+\end{equation}
+
+\begin{proposition}[Arithmetic lower bound]\label{prop:lower}
+Let \(\Lambda=4\log2\). Along the admissible heights, every choice of one
+nonzero full-row minor at each height satisfies
+\begin{equation}
+ \liminf_{H\to\infty}\frac{\log|\Delta_H|}{MH}\ge-1+D_m-E_d,\qquad
+ E_d=\frac{\Lambda Fm}{v_0}+\Lambda\sum_i\frac{1}{w_i}+\frac{1}{w_*}.
+ \tag{11}\label{eq:lower}
+\end{equation}
+\end{proposition}
+\leanref{FixedBase.Witness.lower}
+
+\begin{proof}
+Write \(L(N)=\operatorname{lcm}(1,\ldots,N)\). For a prime \(p\) that
+occurs in \(L(2k)/L(k)\), the interval \((k,2k]\) contains exactly one
+power \(p^j\). The valuation of the quotient at \(p\) is one. Since
+\(\lfloor2k/p^j\rfloor-2\lfloor k/p^j\rfloor=1\), Legendre's formula
+gives \(p\mid\binom{2k}{k}\). Thus \(L(2k)/L(k)\) divides
+\(\binom{2k}{k}\le4^k\). Iterating at powers of two and choosing
+\(2^{r-1}<N\le2^r\) yields
+\(\log L(N)\le(2^r-1)\log4\le\Lambda N\).
+Since \(T_i\le Fw_i/v_0+1\),
+\[
+ \frac{\log D_H}{H}\le\Lambda\sum_i\frac{T_i}{w_i}
+ \le\frac{\Lambda Fm}{v_0}+\Lambda\sum_i\frac1{w_i}.
+\]
+Apply \eqref{eq:rescale} to a choice attaining \(e_H\), then decrease
+its total weight to the minimum over all nonzero choices. At finite
+height this gives
+\[
+ \frac{\log|\Delta_H|}{MH}
+ \ge -1-\frac{\log D_H}{H}-\frac1{w_*}
+      +\frac1{MH}\min_{\mathbf a\in\mathcal S_H}\sum_\rho w\cdot a_\rho .
+\]
+The term \(-1\) accounts for the total column cost \(MH\), and
+\(-1/w_*\) accounts for the single rounding loss. Substitute the bound
+for \(\log D_H/H\) and apply \eqref{eq:packing} to the lower limit.
+This proves \eqref{eq:lower}.
+\end{proof}
+
+\section{Translation by a period and the analytic upper bound}\label{sec:analytic}
+
+We apply the periodic expansion of~\cite[Lemmas~3.2 and 3.3 and (3.20)]{oai}
+to power-numerator approximations with \(\nu>1\). Use the matrix
+\eqref{eq:matrix} with row count \(M\) as in \eqref{eq:rows}.
+Choose \(0<A,\eta<1\) and set
+\[
+ c=\frac{\log 2}{4},\qquad
+ L=\frac{\eta^2K\theta^m}{(m+1)v_0A^m}.
+\]
+Write the errors from moving the centers and from bounding the holomorphic
+functions as
+\[
+ \begin{aligned}
+ E_t&=\frac{\nu}{F}+\frac{\log2}{v_0}
+       +\frac{\log4+\log(2K)+\nu}{w_*},\\
+ E_h&=\frac{100K}{w_0}+\frac{\log2}{v_0}
+       +\frac{\log(200K)}{w_*}.
+ \end{aligned}
+\]
+
+\begin{proposition}[Analytic upper bound]\label{prop:analytic}
+Fix the interpolation data and fractions satisfying \eqref{eq:finite}.
+Along any sequence of admissible heights tending to infinity, every
+choice of a nonzero full-row minor at each height satisfies
+\begin{equation}
+ \limsup_{H\to\infty}\frac{\log|\Delta_H|}{MH}
+ \le E_t+E_h+\max\bigl\{-cL,\,-\nu\bigl(A(1-\eta)-\theta\bigr)\bigr\}.
+ \tag{12}\label{eq:upper}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For a column monomial \(P(Y,X)=Y^hX^\gamma\), introduce the entire function
+\[
+ f_{a,P}(z)=[u^a]P(e^z,z+u_1,\ldots,z+u_m)
+   =\binom{\gamma}{a}e^{hz}z^{|\gamma|-|a|}\qquad(a\le\gamma),
+\]
+and put \(f_{a,P}=0\) if \(a\not\le\gamma\). For row
+\(\rho=(j,s,\beta)\), set \(z_j(t)=j\omega+\log(1+t)\), using the branch
+vanishing at \(t=0\). Put \(\epsilon_i=j(r_i-\omega)\) and
+\(\tau_i(t)=G_i(t)-\log(1+t)\). Because \(e^{j\omega}=1\),
+we have \(e^{z_j(t)}=1+t\). Also
+\(jr_i+G_i(t)=z_j(t)+\epsilon_i+\tau_i(t)\).
+Substitute these identities in \eqref{eq:matrix}, expand first in \(u\),
+and then extract \([t^s]\). Each row is a finite sum of the following
+vectors, with scalar coefficients independent of the column,
+\[
+ \begin{gathered}
+ \lambda_{\rho,a,d,k}\bigl([t^{s-k}]f_{a,P}(z_j(t))\bigr)_P,\\
+ \lambda_{\rho,a,d,k}=\binom a\beta\binom{a-\beta}{d}
+    \epsilon^{a-\beta-d}[t^k]\prod_i\tau_i(t)^{d_i}.
+ \end{gathered}
+\]
+Here \(a\ge\beta\), \(w\cdot a\le H\), \(0\le d\le a-\beta\), and
+\(0\le k\le s\). Each vector is indexed by the selected columns \(P\).
+
+\emph{Scalar coefficients.}
+The series \(\tau_i\) starts in degree \(T_i\) or higher. Consequently
+\(\sum_i d_iT_i\le k\) for a nonzero scalar. Together with
+\(Fw_i\le v_0T_i\) and \(v_0s<H\), this gives \(w\cdot d<H/F\).
+On \(|t|=1/2\) the sum of the absolute values of the terms in the
+logarithm series is \(\log2\), so \(|\tau_i(t)|\le\log2<1\).
+Cauchy's estimate gives \(\lvert[t^k]\prod_i\tau_i^{d_i}\rvert\le2^k\).
+By \eqref{eq:finite} and \(w_i=\lceil\log q_i\rceil\),
+\(\lvert\epsilon_i\rvert\le2Kq_i^{-\nu}\le2K e^\nu e^{-\nu w_i}\).
+The two binomial coefficients have product at most \(4^{|a|}\).
+Using \(|a|\le H/w_*\) and \(k\le H/v_0\), we obtain
+\[
+ |\lambda_{\rho,a,d,k}|
+ \le \exp\bigl\{-\nu w\cdot(a-\beta)+HE_t\bigr\}.
+\]
+Since \(w_i\ge1\), at most \(Q_H=(1+H)^{2m}(1+H/v_0)\) triples
+\((a,d,k)\) occur in each row.
+
+\emph{Taylor expansion for repeated indices.}
+Fix a triple in every row. Write \(a_\rho\) for its multi-index and
+\(\ell_\rho=s_\rho-k_\rho\) for the order of the extracted coefficient.
+Let \(T\) be the square matrix of selected rows with the scalar coefficients
+removed, and let \(n_a=\#\{\rho:a_\rho=a\}\). Take \(R=100K\) and write
+\[
+ f_{a,P}(z)=\sum_{p\ge0} B_{a,p,P}(z/R)^p.
+\]
+The column conditions give \(h\le H/w_0\) and \(|\gamma|\le H/w_*\).
+On \(|z|=R\) we therefore have
+\(\lvert f_{a,P}(z)\rvert\le U_H:=\exp\{H(R/w_0+\log(2R)/w_*)\}\),
+and Cauchy's estimate gives \(|B_{a,p,P}|\le U_H\).
+On \(|t|=1/2\) we have \(|z_j(t)|\le2\pi(K-1)+\log2<R/2\), so
+\[
+ \left|[t^\ell](z_j(t)/R)^p\right|\le 2^\ell 2^{-p}.
+\]
+Expand \(\det T\) by multilinearity in its rows. Each term is a product
+of the preceding coefficients and \(\det(B_{a_\rho,p_\rho,P})_{\rho,P}\),
+whose modulus is at most \(M!U_H^M\). Two rows with the same pair
+\((a_\rho,p_\rho)\) coincide in this last determinant. Every nonzero
+term therefore satisfies \(\sum_\rho p_\rho\ge\sum_a n_a(n_a-1)/2\).
+Split each \(2^{-p_\rho}\) into two factors \(2^{-p_\rho/2}\).
+Use this lower bound on the sum of the \(p_\rho\) for the first factors
+and sum the remaining factors over all \(p_\rho\ge0\). With
+\(S=\sum_{p\ge0}2^{-p/2}\), this yields
+\[
+ |\det T|
+ \le M!\,U_H^M\,2^{\sum_\rho\ell_\rho} S^M
+     \exp\!\left(-c\sum_a n_a^2+cM\right).
+\]
+The convergence of the geometric series also justifies the absolutely
+convergent row expansion. By \(\sum_\rho\ell_\rho\le MH/v_0\) and
+\(M=O(H^{m+1})\) from \eqref{eq:rows}, we have
+\[
+ |\det T|\le
+ \exp\!\left\{-c\sum_a n_a^2+MH\bigl(E_h+o(1)\bigr)\right\}.
+\]
+The error is uniform in all rowwise choices and all choices of columns.
+When \(\det T=0\), the entire corresponding term vanishes.
+
+\emph{Multiplicity of low-weight indices.}
+Put \(N_A(H)=\#\{a\in\Z_{\ge0}^m:w\cdot a\le AH\}\).
+If at least \(\eta M\) rows select labels of weight at most \(AH\),
+Cauchy--Schwarz gives the first inequality below. The same two counts
+also give the displayed limit.
+\[
+ \sum_a n_a^2\ge \frac{(\eta M)^2}{N_A(H)},\qquad
+ \frac{\eta^2 M}{H N_A(H)}\longrightarrow L .
+\]
+For the limit we used \eqref{eq:rows} and
+\(N_A(H)\sim(AH)^m/(m!\prod_iw_i)\). In this case the main scalar
+exponent \(-\nu\sum_\rho w\cdot(a_\rho-\beta_\rho)\) is nonpositive.
+In the other case more than \((1-\eta)M\) rows satisfy
+\(w\cdot a_\rho>AH\). Since \eqref{eq:rows} gives
+\(\sum_\rho w\cdot\beta_\rho\le MH\theta\), the main scalar exponent is
+then at most \(-\nu MH(A(1-\eta)-\theta)\). Apply the triangle inequality
+to at most \(Q_H^M\) scalar multiples of test determinants. Their count
+contributes \(\log Q_H/H\to0\) to the normalized exponent.
+The selected \(\Delta_H\) is nonzero, so we may take its logarithmic
+modulus, divide by \(MH\), and take the upper limit to get \eqref{eq:upper}.
+\end{proof}
+
+\section{Choice of parameters and proof of finiteness}\label{sec:parameters}
+
+Write \(E=E_d+E_t+E_h\). Subtracting the upper bound in \eqref{eq:upper}
+from the lower bound in \eqref{eq:lower} gives
+\(\min\{cL,\nu(A(1-\eta)-\theta)\}-(1-D_m+E)\).
+We now choose the data to make this difference positive.
+
+\begin{lemma}[Choice of parameters]\label{lem:parameters}
+For each real \(\nu>1\), there exist rational numbers \(0<\theta<A<1\)
+and \(0<\eta<1\), a real \(F>2/\theta\), positive integers \(m,K\),
+positive rational numbers \(w_0,v_0\), and a real \(X>0\), such that
+\eqref{eq:volume} holds and every system of weights with
+\(w_*=\min_iw_i\ge X\) satisfies
+\begin{equation}
+  \min\{cL,\,\nu(A(1-\eta)-\theta)\}>1-D_m+E .
+  \tag{13}\label{eq:gap}
+\end{equation}
+\end{lemma}
+\leanref{FixedBase.Parameters.parameterSelection}
+
+\begin{proof}
+Choose a rational \(t_0\in(1/\nu,1)\) and set \(\theta=t_0^2\) and
+\(C=t_0^{-1}\). The identity
+\[
+ \nu(t_0-t_0^2)-(1-t_0)=(1-t_0)(\nu t_0-1)>0
+\]
+shows that \(\theta+(1-t_0)/\nu<t_0\). Choose rationals \(A,B\) with
+\(\theta+(1-t_0)/\nu<A<B<t_0\). Then \(\nu(A-\theta)>1-t_0\), so we
+can choose a sufficiently small positive rational \(\eta<1\) such that
+\[
+ \delta=\nu\bigl(A(1-\eta)-\theta\bigr)-(1-t_0)>0 .
+\]
+Set \(\sigma=\min\{\delta/8,1/8\}\) and fix
+\(F>\max\{2/\theta,\nu/\sigma\}\).
+
+For each positive integer \(m\), put
+\[
+ K=\lfloor C^m\rfloor,\qquad w_0=B^{-m},\qquad
+ v_0=2K\theta^m w_0 .
+\]
+Here \(K\ge1\), and \(w_0,v_0\) are positive rationals. Since
+\(C\theta=t_0\), we have \(K\theta^m\le t_0^m<1\) and
+\(K\theta^m w_0/v_0=1/2\), giving \eqref{eq:volume}.
+Also \(0\le C^m-K<1\), so \(K/C^m\to1\), whence \(K^{1/m}\to C\).
+Consequently \(D_m=\frac{m}{m+2}\theta K^{1/m}\to t_0\). Moreover,
+\[
+ \frac K{w_0}\le (B/t_0)^m,\qquad
+ v_0\sim 2(t_0/B)^m,\qquad
+ L=\frac{\eta^2}{2(m+1)}(B/A)^m .
+\]
+Because \(A<B<t_0\), the first quantity tends to zero, \(v_0/m\to\infty\),
+and \(L\to\infty\). We may therefore fix one value of \(m\) for which
+\[
+ t_0-D_m<\sigma,\qquad
+ \frac{\Lambda Fm+2\log 2}{v_0}+\frac{100K}{w_0}<\sigma,\qquad
+ cL>2 .
+\]
+
+The remaining error depends on the weights. Put
+\(R_K=1+\log4+\log(2K)+\nu+\log(200K)\). The total error is
+\[
+ E=\frac{\nu}{F}
+   +\left(\frac{\Lambda Fm+2\log 2}{v_0}+\frac{100K}{w_0}\right)
+   +\left(\Lambda\sum_{i=1}^m\frac1{w_i}+\frac{R_K}{w_*}\right).
+\]
+Choose \(X>(\Lambda m+R_K)/\sigma\). If \(w_*\ge X\), the last group
+of terms is less than \(\sigma\). The first two groups are each already
+less than \(\sigma\), so \(E<3\sigma\). Thus
+\[
+ 1-D_m+E<1-t_0+4\sigma
+   <\min\{2,\,1-t_0+\delta\}
+   \le\min\{cL,\,\nu(A(1-\eta)-\theta)\}.
+\]
+This proves \eqref{eq:gap}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+Fix \(b\ge2\) and \(\nu>1\). Suppose that \eqref{eq:finite} has infinitely
+many positive integer solutions. Their denominators are unbounded, since
+\(2b^n\le(\pi+1)q\). Use Lemma~\ref{lem:parameters} to fix the parameters
+and \(X\). Choose \(m\) solutions successively, taking each
+\(w_i=\lceil\log q_i\rceil\) above both \(X\) and the interpolation
+threshold determined by \(w_1,\ldots,w_{i-1}\). At each stage \(q_i\) may
+be arbitrarily large. As \(2b^{n_i}\ge(\pi-1)q_i\), we can take the
+\(n_i\) strictly increasing. This fixes all weights, fractions and centers.
+
+The interpolation theorem now supplies a nonzero minor at arbitrarily
+large admissible heights \(H\). Select such a minor and write
+\(S_H=\log|\Delta_H|/(MH)\). Put \(l=-1+D_m-E_d\) and
+\(u=E_t+E_h-\min\{cL,\nu(A(1-\eta)-\theta)\}\).
+By \eqref{eq:gap}, \(g=l-u>0\). For all sufficiently large admissible
+\(H\), \eqref{eq:lower} and \eqref{eq:upper} give, for the same minor,
+\(S_H\ge l-g/3=u+2g/3\) and \(S_H\le u+g/3\). This contradiction proves
+that \eqref{eq:finite} has only finitely many positive integer solutions.
+\end{proof}
+
+\begin{remark}[Obstruction to the earlier parameters for \(1<\nu\le2\)]
+The parameters of~\cite[Section~3]{oai} require \(C>1\),
+\(0<\theta<A<B<\min\{1/C,C\theta\}\), and \(1-\theta<\nu(A-\theta)\).
+The shape constraints give \(AC<1\) and \(A<C\theta\), so
+\(A^2<AC\theta<\theta\). For \(1<\nu\le2\), the last inequality in the
+parameter conditions gives \(1-\theta<2(A-\theta)\), equivalently
+\(1+\theta<2A\). Together these imply \(1+A^2<2A\), contrary to
+\((1-A)^2\ge0\). In \eqref{eq:lower}, distinct labels at each order give
+\(D_m\to t_0\). The leading term to be overcome in \eqref{eq:gap}
+therefore tends to \(1-t_0\).
+\end{remark}
+
+\appendix
+\section{The ordinary irrationality exponent and the odd-numerator condition}\label{app:example}
+
+The following lacunary series defines a number of ordinary irrationality
+exponent two whose critical approximation constant for odd numerators
+tends to zero on a subsequence. Let
+\[
+ n_1=1,\qquad n_{j+1}=2n_j+j,\qquad
+ \xi=1-\sum_{j\ge1}2^{-n_j}.
+\]
+Induction gives \(n_j=3\cdot2^{j-1}-j-1\), hence \(n_{j+1}>2n_j\)
+and \(n_{j+1}/n_j\to2\). For this sequence, Bugeaud's formula~\cite{bugeaud},
+recorded in~\cite[(1)]{bks}, gives
+\(\mu(\sum_j2^{-n_j})=\limsup_j n_{j+1}/n_j=2\).
+The map \(p/q\mapsto(q-p)/q\) preserves
+the approximation error and the reduced denominator, so \(\mu(\xi)=2\).
+
+Put \(q_j=2^{n_j}\) and \(p_j=q_j-\sum_{k\le j}2^{n_j-n_k}\).
+Only the last summand is odd, so \(p_j\) is odd. Truncating the series gives
+\[
+ q_j\xi=p_j-r_j,\qquad
+ r_j=\sum_{k>j}2^{n_j-n_k}
+     =2^{-n_j-j}\bigl(1+O(2^{1+n_{j+1}-n_{j+2}})\bigr).
+\]
+The tail from \(k=j+2\) onward is bounded by the geometric series over
+all integer exponents starting at \(n_{j+2}\). Consequently
+\(q_j\operatorname{dist}(q_j\xi,2\Z+1)\sim2^{-j}\). If \(c=\pi\xi/2\),
+then
+\[
+ \frac{\tan(cq_j)}{q_j}
+ =\frac{\cot(\pi r_j/2)}{q_j}
+ \sim\frac{2^{j+1}}{\pi}.
+\]
+Thus at these fixed-base denominators the critical approximation
+constant depends on the number being approximated. Section~\ref{sec:analytic}
+used \(e^\omega=1\) at \(\omega=2\pi\ii\). Replacing \(\alpha\) by
+\(\xi\) would change the target from \(\pi\) to \(2/\xi\). The first two
+terms of the series and the bound \(1/128\) for the remaining tail give
+\(1/3<\xi<1/2\). Thus \(\pi<4<2/\xi<6<2\pi\), and
+\(2\ii(2/\xi)\) is not a period of the exponential.
+
+In base two we can compare the two critical conditions directly.
+If \(2^n\|2^n\alpha\|\to\infty\), then the corresponding expression
+using the distance to odd integers also tends to infinity.
+Conversely, suppose that \(2^n\|2^n\alpha\|\) is bounded along an
+infinite subsequence. Factor the nearest integer as \(p=2^r u\) with \(u\)
+odd. Since \(0<\alpha=2/\pi<1\), we have \(0<p<2^n\) for large \(n\),
+so \(k=n-r>0\). On this subsequence,
+\[
+ 2^k|2^k\alpha-u|=2^{-2r}\,2^n\|2^n\alpha\|.
+\]
+Also \(u/2^k=p/2^n\to\alpha\). If \(k\) were bounded on an infinite
+subsequence, the corresponding fractions would have bounded values
+and bounded denominators. They would belong to a finite set and could
+not converge to the irrational number \(\alpha\). Thus \(k\to\infty\),
+and the displayed identity gives a bounded subsequence for the
+odd-integer critical quantity. For a general composite base the argument
+of Section~\ref{sec:arithmetic} extracts \(b^{e_H}\) directly in
+\(\Z[\ii]\), retaining \(p^{e_Hv_p(b)}\) for every prime \(p\mid b\)
+simultaneously.
+
+\section{Formal verification and reproduction}\label{app:lean}
+\begingroup\small
+
+The main proof was checked in Lean~4.34.1. We give the declarations in
+the order of the mathematical argument. Unless another namespace is
+specified, declaration names are relative to \leanid{FixedBase}.
+
+\paragraph{Geometric input and matrix.}
+Theorem~\ref{thm:interpolation} is formalized as
+\leanid{QuadraticPi.PAWeightGeometry.separatedWeightPA} in the source
+attachment to version~1 of~\cite{chud}.
+In the namespace \leanid{QuadraticPi.SeparatedWeightPA},
+\leanid{cofinal_truncatedLog_minors} gives nonzero minors after truncation
+at arbitrarily large heights. In \leanid{OAI.PiExponent},
+\leanid{InterpolationMatrix.entry} defines \eqref{eq:matrix}.
+The two assertions in \eqref{eq:rows} correspond to
+\leanid{MatrixCounting.tendsto_rowCount_normalized}
+and \leanid{MatrixArithmetic.meanRowWeight_le_theta}.
+
+\paragraph{Arithmetic lower bound.}
+In \leanid{FixedBase.ConcreteArithmetic}, \leanid{concrete_row_sum}
+proves \eqref{eq:translate}. In constructing the common power factor
+of \eqref{eq:power-factor}, the proof of \leanid{minimum_choice} picks
+labels attaining \(e_H\). The public statement of
+\leanid{selectedMinor_power_certificate} supplies a family of labels
+\(\mathbf a\) distinct within each order and the lower bound
+\eqref{eq:rescale} with final term \(e(\mathbf a)\log b\).
+The equality \(e(\mathbf a)=e_H\) is used internally.
+Equations~\eqref{eq:layer} and~\eqref{eq:packing} correspond to
+\leanid{BoxPacking.finite_layer_eq9} and \leanid{Packing.eventual_packing_eq10}.
+The latter obtains the same uniform lower bound as the Riemann sums
+in the text by directly counting lattice points in a simplex of one
+higher dimension. The single rounding loss is bounded in
+\leanid{Packing.power_rounding_sum}, and the denominator cost in
+\leanid{log_denominator_le}. The declaration \leanid{Witness.lower}
+proves the quantified form of \eqref{eq:lower}. For each positive
+error tolerance the bound holds at every sufficiently large real height
+and for every choice of columns giving a nonzero minor.
+
+\paragraph{Analytic upper bound and parameters.}
+In \leanid{OAI.PiExponent.PowerAnalytic}, \leanid{actual_minor_expansion}
+implements the row expansion. The declaration \leanid{norm_choiceMatrix_le}
+bounds the norm of every test determinant, and
+\leanid{actual_minor_analytic_bound} gives the finite-height logarithmic
+bound for nonzero minors. The quantified form of \eqref{eq:upper} is
+\leanid{Witness.upper}. The declaration \leanid{Parameters.parameterSelection}
+makes the choices of Lemma~\ref{lem:parameters} for every \(\nu>1\).
+The earlier parameter constraints are proved inconsistent in the stated
+range by \leanid{old_parameters_empty}. The fractions are chosen above
+successive thresholds in \leanid{Selection.badData_of_not_bound}.
+The declaration \leanid{exists_cofinalWitness_of_not_bound} produces
+nonzero minors at arbitrarily large heights, and \leanid{Witness.not_cofinal}
+obtains the contradiction for one and the same minor.
+
+\paragraph{Main theorem and corollary.}
+The declarations for \eqref{eq:finite} and \eqref{eq:distance}
+are \leanid{finite_power_approximation_pairs} and
+\leanid{eventually_strict_distance_two_div_pi}, respectively.
+The set of nonnegative exponents attained infinitely often is identified
+with \(\{0\}\) in \leanid{exponentSpectrum_two_div_pi}. Its supremum in
+the reals and in the extended nonnegative reals is evaluated in
+\leanid{vb_two_div_pi} and \leanid{vbExtended_two_div_pi}, respectively.
+The declaration \leanid{tangent_limit} proves the tangent limit in
+Corollary~\ref{cor:tangent}. Its auxiliary estimate is
+\(|\tan x|\,\|2x/\pi\|\le1\) for \(\cos x\ne0\) under the usual
+definition of the tangent. Lean's \leanid{Real.tan} takes the value zero
+at a pole by the convention for division by zero. The formal proof treats
+that case as well. The cotangent identity in the corollary, the rate with
+constant \(2/\pi\), the logarithmic limit for \(H_b(n)\), and the example
+in Appendix~\ref{app:example} are proved in the text.
+
+\paragraph{Axiom dependencies.}
+The final statement and axiom query are
+\begin{verbatim}
+#check (FixedBase.vb_two_div_pi :
+  (b : Nat) -> 2 <= b -> FixedBase.vb b (2 / Real.pi) = 0)
+#print axioms FixedBase.vb_two_div_pi
+\end{verbatim}
+Lean reports the complete list of transitive axiom dependencies as
+\[
+ \text{\ttfamily [propext, Classical.choice, Quot.sound]}.
+\]
+These are propositional extensionality, classical choice, and soundness of
+quotient equality, respectively. The geometric interpolation theorem is
+imported as a proved declaration. The project file \leanid{verification.log}
+records the kernel replay over the official mathlib environment. The replay
+checked 12,368 distinct declarations and 48 repeated theorem bodies in
+886 additional modules. All 16 audited endpoints depend on precisely
+these three axioms.
+
+\paragraph{Reproduction.}
+Extract \leanid{fixed_base_lean.zip}. Install Git, Python~3.9 or later,
+and the Lean~4.34.1 toolchain specified by \leanid{lean-toolchain},
+including Lake. From the extracted directory, run
+\begin{verbatim}
+cd lean-proof
+lake exe cache get
+python scripts/verify.py --jobs 3 --replay
+\end{verbatim}
+The first build requires network access. The project pins mathlib to commit
+\leanid{d13f23b723b8a846827a245b89c10fc7d3f11612} and compiles 846
+geometric dependency modules from the fixed arXiv source version.
+The individual declarations are listed in \leanid{FixedBase/Audit.lean},
+and \leanid{verification.log} records the detailed results.
+
+To reproduce the independent integer examples, run
+\texttt{python audit\_determinant.py} from the research repository root.
+Using Python and SymPy, the script verifies \eqref{eq:translate}
+row by row for two \(8\times8\) minors. It clears denominators with
+\(\operatorname{lcm}(1,\ldots,T_i-1)\), using the actual truncation degree.
+For \(b=2\) and \(P_1/q_1=16/5\), enumeration of labels distinct within
+each order guarantees divisibility order at least \(18\), while the exact
+order is \(63\). For \(b=6\) and
+\((P_1/q_1,P_2/q_2)=(12/3,72/21)\), the guaranteed and exact orders are
+\(5\) and \(41\). Here the order is the largest integer \(e\) such that the
+scaled Gaussian integer determinant lies in \(b^e\Z[\ii]\).
+
+\pdfbookmark[1]{References}{paper.references}
+\begin{thebibliography}{9}
+\bibitem{ab} M. Amou and Y. Bugeaud.
+\emph{Exponents of Diophantine approximation and expansions in integer bases}.
+J. Lond. Math. Soc. (2) \textbf{81} (2010), 297--316.
+\href{https://doi.org/10.1112/jlms/jdp070}{doi:10.1112/jlms/jdp070}.
+\bibitem{bennett} M. A. Bennett and Y. Bugeaud.
+\emph{Effective results for restricted rational approximation to quadratic irrationals}.
+Acta Arith. \textbf{155} (2012), 259--269.
+\href{https://doi.org/10.4064/aa155-3-3}{doi:10.4064/aa155-3-3}.
+\bibitem{bugeaud} Y. Bugeaud. \emph{Diophantine approximation and Cantor sets}.
+Math. Ann. \textbf{341} (2008), 677--684.
+\href{https://irma.math.unistra.fr/~bugeaud/travaux/IrratK1.pdf}{Author's manuscript}.
+\bibitem{bks} Y. Bugeaud, D. Krieger and J. Shallit.
+\emph{Morphic and automatic words: maximal blocks and Diophantine approximation}.
+Acta Arith. \textbf{149} (2011), 181--199. \href{https://doi.org/10.4064/aa149-2-7}{doi:10.4064/aa149-2-7}.
+\bibitem{chud} G. V. Chudnovsky.
+\emph{Irrationality exponents of logarithmic numbers: Values, quotients, and graded approximation}.
+\href{https://arxiv.org/abs/2610.28079v1}{arXiv:2610.28079v1}, 2026.
+\bibitem{ljz} J. Liu, K. Jiang and P. Zhang.
+\emph{Irrationality exponents of logarithms of positive rational numbers}.
+\href{https://arxiv.org/abs/2610.10192v3}{arXiv:2610.10192v3}, 2026.
+\bibitem{oai} OpenAI. \emph{The irrationality exponent of \(\pi\) is 2}.
+Preprint, September 24, 2026.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-irrationality-exponent-of-pi-is-2-September-24-2026/paper.pdf}{Version of the paper at commit}
+\leanid{3344da59991ed94f9ba711217b29c1d760badfa6}.
+\bibitem{ridout} D. Ridout. \emph{The \(p\)-adic generalization of the Thue--Siegel--Roth theorem}.
+Mathematika \textbf{5} (1958), 40--48.
+\href{https://doi.org/10.1112/S0025579300001339}{doi:10.1112/S0025579300001339}.
+\bibitem{yu} Y.-K. Yu. \emph{The base-\(b\) irrationality exponent of \(\pi\) is one}.
+\href{https://arxiv.org/abs/2612.06532}{arXiv:2612.06532}, 2026.
+\bibitem{yu-ridout}
+Y.-K. Yu, \emph{Ridout's theorem for \(\pi\)},
+\href{https://arxiv.org/abs/2612.11441}{arXiv:2612.11441}, 2026.
+
+\end{thebibliography}
+\endgroup
+\end{document}
